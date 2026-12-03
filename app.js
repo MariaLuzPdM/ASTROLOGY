@@ -358,15 +358,61 @@ function showCompat(a, b, ia, ib) {
   el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 
-// ===== Un poco de historia =====
-const histList = document.getElementById('hist-list');
+// ===== El Panteón =====
+// Al tocar "El Panteón" se abre una pantalla aparte con todos los personajes para elegir.
 const histView = document.getElementById('hist-view');
+const panteon = document.getElementById('panteon');
+const panteonGaleria = panteon.querySelector('.panteon-galeria');
+const panteonHistoria = panteon.querySelector('.panteon-historia');
 const histArt = (h, cls) => h.img
   ? `<img class="${cls}" src="img/${h.img}" alt="${h.nombre}" style="object-position:${h.pos || '50% 30%'}" loading="lazy">`
   : `<div class="${cls} hist-empty">${h.gr.charAt(0)}</div>`;
 
-histList.innerHTML = HISTORIAS.map(h =>
-  `<button class="hist-item" data-id="${h.id}">${histArt(h, 'hist-thumb')}<span>${h.nombre}</span></button>`).join('');
+const GRUPOS = [
+  { id: 'primordiales', gr: 'ΠΡΩΤΟΓΟΝΟΙ', nombre: 'Los dioses primordiales' },
+  { id: 'titanes', gr: 'ΤΙΤΑΝΕΣ', nombre: 'Los titanes' },
+  { id: 'olimpicos', gr: 'ΟΛΥΜΠΙΟΙ', nombre: 'Los dioses del Olimpo' },
+  { id: 'divinidades', gr: 'ΘΕΑΙ', nombre: 'Otras divinidades' },
+  { id: 'semidioses', gr: 'ΗΡΩΕΣ', nombre: 'Héroes y semidioses' },
+  { id: 'mortales', gr: 'ΘΝΗΤΟΙ', nombre: 'Mortales y criaturas' },
+];
+document.getElementById('panteon-grupos').innerHTML = GRUPOS.map(g => {
+  const miembros = HISTORIAS.filter(h => h.grupo === g.id);
+  if (!miembros.length && !g.pronto) return '';
+  return `<section class="panteon-grupo">
+    <h3><span class="greek">${g.gr}</span>${g.nombre}</h3>
+    ${miembros.length ? `<div class="panteon-grid">${miembros.map(h => `
+      <button class="panteon-item" data-id="${h.id}">
+        ${histArt(h, 'panteon-retrato')}
+        <b>${h.nombre}</b><small>${h.titulo}</small>
+      </button>`).join('')}</div>` : `<p class="hist-soon">${g.pronto}</p>`}
+  </section>`;
+}).join('');
+
+function abrirPanteon(id) {
+  panteon.hidden = false;
+  document.body.style.overflow = 'hidden';
+  if (id) { showHistoria(id); return; }
+  panteonHistoria.hidden = true;
+  panteonGaleria.hidden = false;
+  panteon.scrollTop = 0;
+}
+function cerrarPanteon() {
+  panteon.hidden = true;
+  document.body.style.overflow = '';
+}
+panteon.querySelector('.panteon-cerrar').addEventListener('click', cerrarPanteon);
+panteon.querySelector('.panteon-volver').addEventListener('click', () => abrirPanteon());
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || panteon.hidden) return;
+  if (!panteonHistoria.hidden) abrirPanteon(); else cerrarPanteon();
+});
+document.getElementById('panteon-grupos').addEventListener('click', e => {
+  const b = e.target.closest('.panteon-item');
+  if (b) showHistoria(b.dataset.id);
+});
+document.querySelector('.tab[data-tab="historia"]').addEventListener('click', () => abrirPanteon());
+document.querySelector('.panteon-abrir').addEventListener('click', () => abrirPanteon());
 
 const histTexto = h => h.historia.length
   ? h.historia.map(p => `<p>${p}</p>`).join('')
@@ -375,19 +421,16 @@ const histTexto = h => h.historia.length
 // Cada historia se abre con su pintura completa en grande, como portada, y el texto debajo.
 function showHistoria(id) {
   const h = HISTORIAS.find(x => x.id === id);
-  histList.querySelectorAll('.hist-item').forEach(b => b.classList.toggle('sel', b.dataset.id === id));
+  panteonGaleria.hidden = true;
+  panteonHistoria.hidden = false;
+  panteon.scrollTop = 0;
   histView.innerHTML = `
-    <div class="hist-portada" style="background-image:url('img/${h.fondo || h.img}')">
+    <div class="hist-portada" style="background-image:url('img/${h.fondo || h.img}');background-position:${h.fondo ? 'center 30%' : (h.posPortada || h.pos || 'center 30%')}">
       <div class="hist-portada-tit"><p class="greek">${h.gr}</p><h3>${h.nombre}</h3><p class="hist-title">${h.titulo}</p></div>
     </div>
     ${h.obra ? `<figcaption>${h.obra}</figcaption>` : ''}
     <div class="hist-text">${histTexto(h)}</div>`;
 }
-histList.addEventListener('click', e => {
-  const b = e.target.closest('.hist-item');
-  if (b) { showHistoria(b.dataset.id); histView.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-});
-showHistoria(HISTORIAS[0].id);
 
 // El reparto del mundo: la pintura grande de fondo y los textos que bajan con un desplazamiento propio.
 // Al avanzar, el encuadre recorre el cuadro: del cielo de Zeus al mar de Poseidón y al inframundo de Hades.
@@ -425,7 +468,7 @@ document.getElementById('reparto').innerHTML = `
 }
 document.getElementById('reparto').addEventListener('click', e => {
   const b = e.target.closest('[data-id]');
-  if (b) { showHistoria(b.dataset.id); histView.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  if (b) abrirPanteon(b.dataset.id);
 });
 
 // ===== La historia de los dioses (relato ilustrado) =====
@@ -685,4 +728,100 @@ function medirNombres() {
   if (!quieto) setInterval(() => {
     if (!pausa && caja.offsetParent !== null) ir(actual + 1); // solo si la pestaña está visible
   }, 6000);
+}
+
+// ===== Los Arcanos: los 22 Arcanos Mayores ilustrados con pinturas griegas =====
+const NUM_ARCANO = ['0', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV', 'XVI', 'XVII', 'XVIII', 'XIX', 'XX', 'XXI'];
+const arcanoVista = document.getElementById('arcano-vista');
+const cartaArcano = (a, grande) => `
+  <div class="carta${grande ? ' carta-grande' : ''}">
+    <span class="carta-num">${NUM_ARCANO[a.n]}</span>
+    <img src="img/${a.img}" alt="" style="object-position:${a.pos}" loading="lazy">
+    <span class="carta-astro" title="${a.astroNombre}">${a.astro}</span>
+    <span class="carta-nombre">${a.nombre}</span>
+  </div>`;
+
+document.getElementById('arcanos-grid').innerHTML = ARCANOS.map(a =>
+  `<button class="arcano-item" data-n="${a.n}" aria-label="${a.nombre}">${cartaArcano(a)}</button>`).join('');
+
+function abrirArcano(n) {
+  const a = ARCANOS[n];
+  document.getElementById('arcano-contenido').innerHTML = `
+    ${cartaArcano(a, true)}
+    <div class="arcano-texto">
+      <p class="greek">Arcano ${NUM_ARCANO[a.n]}</p>
+      <h3 id="arcano-nombre">${a.nombre}</h3>
+      <p class="arcano-corresp"><span>${a.astro} ${a.astroNombre}</span><span>Mito: ${a.mito}</span></p>
+      <p class="arcano-clave">${a.clave}</p>
+      <p>${a.texto}</p>
+      <p><b class="luz">Luz:</b> ${a.luz}</p>
+      <p><b class="sombra">Sombra:</b> ${a.sombra}</p>
+      <nav class="arcano-nav">
+        <button class="panteon-btn" data-ir="${(n + 21) % 22}">← ${ARCANOS[(n + 21) % 22].nombre}</button>
+        <button class="panteon-btn" data-ir="${(n + 1) % 22}">${ARCANOS[(n + 1) % 22].nombre} →</button>
+      </nav>
+    </div>`;
+  arcanoVista.hidden = false;
+  document.body.style.overflow = 'hidden';
+  arcanoVista.querySelector('.arcano-cerrar').focus();
+}
+function cerrarArcano() {
+  arcanoVista.hidden = true;
+  document.body.style.overflow = '';
+}
+document.getElementById('arcanos-grid').addEventListener('click', e => {
+  const b = e.target.closest('.arcano-item');
+  if (b) abrirArcano(+b.dataset.n);
+});
+arcanoVista.addEventListener('click', e => {
+  if (e.target === arcanoVista || e.target.closest('.arcano-cerrar')) return cerrarArcano();
+  const ir = e.target.closest('[data-ir]');
+  if (ir) abrirArcano(+ir.dataset.ir);
+});
+document.addEventListener('keydown', e => {
+  if (arcanoVista.hidden) return;
+  if (e.key === 'Escape') cerrarArcano();
+  const actual = ARCANOS.findIndex(a => a.nombre === document.getElementById('arcano-nombre').textContent);
+  if (e.key === 'ArrowRight') abrirArcano((actual + 1) % 22);
+  if (e.key === 'ArrowLeft') abrirArcano((actual + 21) % 22);
+});
+
+// ===== Buscador del Panteón: dice ΑΝΑΖΗΤΗΣΙΣ («búsqueda») y al tocarlo habla en español =====
+{
+  const q = document.getElementById('panteon-q');
+  const quitarTildes = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const sinResultados = document.createElement('p');
+  sinResultados.className = 'hist-soon panteon-nada';
+  sinResultados.hidden = true;
+  sinResultados.textContent = 'Ningún dios responde a ese nombre… Prueba con otro.';
+  document.getElementById('panteon-grupos').after(sinResultados);
+  // Texto donde buscar: nombre, nombre griego, título y la historia completa
+  const textoDe = id => {
+    const h = HISTORIAS.find(x => x.id === id);
+    return quitarTildes([h.nombre, h.gr, h.titulo, ...h.historia].join(' '));
+  };
+
+  q.addEventListener('focus', () => { q.placeholder = q.dataset.es; });
+  q.addEventListener('blur', () => { if (!q.value) q.placeholder = q.dataset.gr; });
+  q.addEventListener('input', () => {
+    if (panteonGaleria.hidden) abrirPanteon();
+    const t = quitarTildes(q.value.trim());
+    let total = 0;
+    panteon.querySelectorAll('.panteon-grupo').forEach(g => {
+      let visibles = 0;
+      g.querySelectorAll('.panteon-item').forEach(b => {
+        const ok = !t || textoDe(b.dataset.id).includes(t);
+        b.hidden = !ok;
+        if (ok) visibles++;
+      });
+      g.hidden = t ? visibles === 0 : false;
+      total += visibles;
+    });
+    sinResultados.hidden = !t || total > 0;
+  });
+  q.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const primero = panteon.querySelector('.panteon-item:not([hidden])');
+    if (primero && q.value.trim()) showHistoria(primero.dataset.id);
+  });
 }

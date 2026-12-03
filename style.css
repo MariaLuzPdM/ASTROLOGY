@@ -1,42 +1,86 @@
 /* Paleta inspirada en la cerámica griega de figuras negras y rojas, el mármol y el oro */
 :root {
   --negro: #17110d;
-  --negro2: #241a13;
+  --negro2: #2c2132;
   --terracota: #c2603a;
-  --terracota-claro: #e08a5f;
+  --terracota-claro: #eda27c;
   --marmol: #f3ece0;
   --marmol-sombra: #d9cfbd;
   --oro: #d4a94f;
   --text: #f3ece0;
   --muted: #c9b9a0;
-  --border: rgba(212, 169, 79, 0.35);
-  --card: rgba(36, 26, 19, 0.85);
+  --border: rgba(220, 170, 181, 0.45);
+  --card: rgba(44, 33, 50, 0.88);
   --fuego: #e0703f;
   --tierra: #9aa85f;
   --aire: #a9c7d6;
   --agua: #5b8fbf;
+  /* Rebordes en rosa viejo y lavanda, a juego con el fondo */
+  --reborde: #dcaab5;
+  --reborde2: #a99bd6;
+  --lavanda-texto: #c9bff0;
+  --ciruela: #2f2534;
 }
 * { box-sizing: border-box; }
+/* Tamaño base de toda la web: todo lo medido en rem crece en proporción */
+html { font-size: 112.5%; }
+@media (max-width: 600px) { html { font-size: 106.25%; } }
 body {
   margin: 0;
   font-family: 'Cormorant Garamond', Georgia, serif;
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   color: var(--text);
-  background:
-    radial-gradient(ellipse at 50% 0%, rgba(194, 96, 58, .22), transparent 60%),
-    var(--negro);
+  background: var(--negro);
   min-height: 100vh;
+  isolation: isolate;
+}
+/* Fondo griego: friso de palmetas y lotos en rosa viejo, con resplandores de rosa viejo y lavanda */
+body::before, body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body::before {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(196, 139, 159, .38), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 0% 100%, rgba(167, 155, 208, .32), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 100% 60%, rgba(196, 139, 159, .22), transparent 70%),
+    linear-gradient(160deg, #4a3742 0%, #3a2d3c 45%, #2f2740 100%);
+}
+body::after {
+  background: url("img/fondo-griego.svg") center / 160px 160px repeat;
+  opacity: .14;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, rgba(0,0,0,.35) 100%);
+  mask-image: radial-gradient(ellipse at center, #000 35%, rgba(0,0,0,.35) 100%);
 }
 
-/* Greca (meandro griego) */
-.greca {
-  height: 26px;
-  background-color: var(--terracota);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M0 23H23V3H7V17H17V9H11' fill='none' stroke='%2317110d' stroke-width='3'/%3E%3C/svg%3E");
-  background-size: 26px 26px;
-  border-top: 3px solid var(--negro);
-  border-bottom: 3px solid var(--negro);
+/* Friso de ángeles y demonios: «La caída de los ángeles rebeldes» de Pieter Bruegel el Viejo (1562).
+   Rodea toda la web como un marco fijo y también separa las secciones (.greca). */
+:root { --marco: 26px; }
+body { padding: var(--marco); }
+.marco-web {
+  position: fixed; inset: 0; z-index: 60; pointer-events: none;
+  background:
+    url("img/friso-angeles.jpg") 0 0 / auto var(--marco) repeat-x,
+    url("img/friso-angeles.jpg") 0 100% / auto var(--marco) repeat-x,
+    url("img/friso-angeles-vertical.jpg") 0 0 / var(--marco) auto repeat-y,
+    url("img/friso-angeles-vertical.jpg") 100% 0 / var(--marco) auto repeat-y;
 }
+/* Filetes en rosa viejo y ciruela por dentro y por fuera del marco */
+.marco-web::before, .marco-web::after { content: ''; position: absolute; }
+.marco-web::before { inset: 0; border: 2px solid var(--ciruela); outline: 1px solid var(--reborde); outline-offset: -3px; }
+.marco-web::after { inset: var(--marco); border: 2px solid var(--reborde); box-shadow: 0 0 0 2px var(--ciruela), 0 0 0 3px var(--reborde2), inset 0 0 18px rgba(0,0,0,.45); }
+.greca {
+  height: 30px; margin: 0 calc(var(--marco) * -1);
+  background: url("img/friso-angeles.jpg") 0 50% / auto 100% repeat-x;
+  border-top: 2px solid var(--reborde);
+  border-bottom: 2px solid var(--reborde);
+  box-shadow: 0 0 0 2px var(--ciruela);
+  animation: frisoDesliza 90s linear infinite;
+}
+@keyframes frisoDesliza { to { background-position: -150px 50%; } }
+@media (prefers-reduced-motion: reduce) { .greca { animation: none; } }
+@media (max-width: 600px) {
+  :root { --marco: 16px; }
+  .greca { height: 22px; animation-name: frisoDeslizaMovil; }
+}
+@keyframes frisoDeslizaMovil { to { background-position: -110px 50%; } }
 
 /* Cabecera con la pintura */
 .hero {
@@ -48,8 +92,8 @@ body {
 /* Marco cuadrado fijo: el efecto vive dentro sin deformar la proporción */
 .tondo .frame {
   position: relative; width: 100%; aspect-ratio: 1; overflow: hidden;
-  border: 8px solid var(--oro);
-  box-shadow: 0 0 0 4px var(--negro), 0 0 0 7px var(--terracota), 0 20px 60px rgba(0,0,0,.7);
+  border: 8px solid var(--reborde);
+  box-shadow: 0 0 0 4px var(--ciruela), 0 0 0 7px var(--reborde2), 0 20px 60px rgba(0,0,0,.7);
 }
 /* La pintura original es redonda: se amplía para que sus esquinas blancas queden fuera del cuadrado */
 .tondo img-auto-parallax {
@@ -65,7 +109,7 @@ h3 { font-family: 'Cinzel', serif; font-size: 1.25rem; margin: 0 0 14px; color: 
 
 .tabs { display: inline-flex; gap: 8px; flex-wrap: wrap; }
 .tab {
-  background: transparent; border: 2px solid var(--oro); color: var(--oro);
+  background: transparent; border: 2px solid var(--reborde); color: var(--oro);
   padding: 10px 22px; cursor: pointer; font-family: 'Cinzel', serif; font-weight: 700; font-size: .95rem; letter-spacing: .08em;
 }
 .tab.active, .tab:hover { background: var(--oro); color: var(--negro); }
@@ -86,18 +130,18 @@ main { max-width: 1100px; margin: 0 auto; padding: 32px 16px; }
 label { display: flex; flex-direction: column; gap: 6px; font-family: 'Cinzel', serif; font-size: .85rem; color: var(--muted); letter-spacing: .04em; }
 label.check { flex-direction: row; align-items: center; }
 input:not([type=checkbox]) {
-  background: var(--marmol); border: 0; border-bottom: 3px solid var(--terracota); color: var(--negro);
+  background: var(--marmol); border: 0; border-bottom: 3px solid var(--reborde2); color: var(--negro);
   padding: 10px 12px; font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600;
 }
-input:focus { outline: 2px solid var(--oro); outline-offset: 2px; }
+input:focus { outline: 2px solid var(--reborde); outline-offset: 2px; }
 input:disabled { opacity: .5; }
 .city { position: relative; }
-.dropdown { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; list-style: none; margin: 4px 0 0; padding: 0; background: var(--marmol); border: 2px solid var(--oro); }
+.dropdown { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; list-style: none; margin: 4px 0 0; padding: 0; background: var(--marmol); border: 2px solid var(--reborde); }
 .dropdown:empty { display: none; }
 .dropdown li { padding: 9px 12px; cursor: pointer; color: var(--negro); font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; }
 .dropdown li:hover { background: var(--terracota); color: var(--marmol); }
 .btn {
-  background: var(--terracota); color: var(--marmol); border: 2px solid var(--negro); outline: 2px solid var(--terracota);
+  background: var(--terracota); color: var(--marmol); border: 2px solid var(--ciruela); outline: 2px solid var(--reborde2);
   padding: 12px; font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: .08em; cursor: pointer;
 }
 .btn:hover { background: var(--terracota-claro); }
@@ -127,8 +171,8 @@ tr.hl { background: rgba(194, 96, 58, .3); }
 .aspects { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
 .aspects li { padding: 8px 12px; background: rgba(0,0,0,.3); }
 .aspects .arm { border-left: 4px solid var(--tierra); }
-.aspects .ten { border-left: 4px solid var(--terracota); }
-.aspects .neu { border-left: 4px solid var(--oro); }
+.aspects .ten { border-left: 4px solid var(--reborde2); }
+.aspects .neu { border-left: 4px solid var(--reborde); }
 
 /* Galería de los dioses: todas las obras con el mismo marco de arco */
 .olimpo { max-width: 1200px; margin: 0 auto; padding: 40px 16px 32px; }
@@ -137,7 +181,7 @@ tr.hl { background: rgba(194, 96, 58, .3); }
 .god { margin: 0; text-align: center; cursor: default; }
 .god .arch {
   aspect-ratio: 3 / 4; overflow: hidden; border-radius: 999px 999px 0 0;
-  border: 5px solid var(--oro); box-shadow: 0 0 0 3px var(--negro), 0 0 0 6px var(--terracota), 0 14px 30px rgba(0,0,0,.6);
+  border: 5px solid var(--reborde); box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 6px var(--reborde2), 0 14px 30px rgba(0,0,0,.6);
   background: var(--negro2);
 }
 .god img-auto-parallax {
@@ -146,7 +190,7 @@ tr.hl { background: rgba(194, 96, 58, .3); }
   transition: filter .6s;
 }
 .god:hover img-auto-parallax { filter: none; }
-.god .plinth { background: var(--terracota); color: var(--marmol); border: 3px solid var(--negro); outline: 2px solid var(--oro); margin-top: 10px; padding: 8px 6px 6px; }
+.god .plinth { background: var(--terracota); color: var(--marmol); border: 3px solid var(--ciruela); outline: 2px solid var(--reborde); margin-top: 10px; padding: 8px 6px 6px; }
 .god .name { font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; }
 .god .gr { font-size: .95rem; opacity: .85; }
 .god .planet-tag { font-family: 'Cinzel', serif; font-size: .8rem; color: var(--oro); margin-top: 8px; }
@@ -157,7 +201,7 @@ tr.hl { background: rgba(194, 96, 58, .3); }
 #interp .row { display: flex; gap: 14px; align-items: center; }
 #interp .portrait {
   flex: 0 0 58px; width: 58px; height: 72px; object-fit: cover; border-radius: 99px 99px 0 0;
-  border: 3px solid var(--oro); box-shadow: 0 0 0 2px var(--terracota);
+  border: 3px solid var(--reborde); box-shadow: 0 0 0 2px var(--reborde2);
 }
 
 /* Compatibilidad */
@@ -166,7 +210,7 @@ tr.hl { background: rgba(194, 96, 58, .3); }
 .statue { margin: 0; }
 .statue .frame {
   position: relative; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 140px 140px 0 0;
-  border: 6px solid var(--oro); box-shadow: 0 0 0 3px var(--negro), 0 0 0 6px var(--terracota);
+  border: 6px solid var(--reborde); box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 6px var(--reborde2);
 }
 .statue img-auto-parallax {
   position: absolute; inset: 0; width: 100%; height: 100%; display: block;
@@ -179,11 +223,11 @@ tr.hl { background: rgba(194, 96, 58, .3); }
 .sign-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 .sign-btn {
   background: rgba(0,0,0,.35); border: 1px solid var(--border); color: var(--marmol);
-  padding: 8px 2px; cursor: pointer; font-family: 'Cinzel', serif; font-size: .62rem;
+  padding: 8px 2px; cursor: pointer; font-family: 'Cinzel', serif; font-size: .72rem;
 }
 .sign-btn span { display: block; font-size: 1.5rem; }
-.sign-btn:hover { border-color: var(--oro); }
-.sign-btn.sel { background: var(--terracota); border-color: var(--oro); }
+.sign-btn:hover { border-color: var(--reborde); }
+.sign-btn.sel { background: var(--terracota); border-color: var(--reborde); }
 .sign-btn.sel span { color: var(--marmol) !important; }
 
 .score { text-align: center; }
@@ -203,14 +247,14 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
   display: block; width: 92px; height: 118px; object-fit: cover; margin-bottom: 6px;
   border-radius: 99px 99px 0 0; border: 3px solid var(--border); filter: sepia(.4) brightness(.8); transition: filter .3s, border-color .3s;
 }
-.hist-item:hover .hist-thumb, .hist-item.sel .hist-thumb { filter: none; border-color: var(--oro); }
+.hist-item:hover .hist-thumb, .hist-item.sel .hist-thumb { filter: none; border-color: var(--reborde); }
 .hist-item.sel span { color: var(--oro); }
 .hist-empty { display: flex; align-items: center; justify-content: center; background: var(--terracota); color: var(--negro); font-family: 'Cinzel Decorative', serif; font-size: 2.4rem; }
 .hist-view { display: grid; grid-template-columns: 300px 1fr; gap: 32px; align-items: start; }
 @media (max-width: 760px) { .hist-view { grid-template-columns: 1fr; } .hist-art { max-width: 300px; margin: 0 auto; } }
 .hist-big {
   display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 999px 999px 0 0;
-  border: 5px solid var(--oro); box-shadow: 0 0 0 3px var(--negro), 0 0 0 6px var(--terracota);
+  border: 5px solid var(--reborde); box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 6px var(--reborde2);
 }
 .hist-big.hist-empty { font-size: 6rem; }
 .hist-text h3 { font-size: 2rem; margin-bottom: 4px; }
@@ -235,7 +279,7 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
   position: relative; height: 480px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain;
   scrollbar-width: thin; scrollbar-color: var(--oro) transparent;
 }
-.reparto-scroll:focus { outline: 2px solid var(--oro); outline-offset: -2px; }
+.reparto-scroll:focus { outline: 2px solid var(--reborde); outline-offset: -2px; }
 .reparto-fondo {
   position: sticky; top: 0; height: 100%; margin-bottom: -480px;
   background-size: 140% auto; background-position: 50% 38%; background-repeat: no-repeat;
@@ -258,11 +302,11 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 .desliza { font-family: 'Cinzel', serif; font-size: .8rem; color: var(--oro); letter-spacing: .15em; animation: bajar 1.8s ease-in-out infinite; }
 @keyframes bajar { 50% { transform: translateY(6px); opacity: .6; } }
 .reino { display: flex; gap: 14px; align-items: flex-start; text-align: left; color: var(--marmol); font: inherit; cursor: pointer; }
-.reino:hover { border-color: var(--oro); }
+.reino:hover { border-color: var(--reborde); }
 .reino b { font-family: 'Cinzel', serif; color: var(--oro); font-size: 1.3rem; }
 .reino small { color: var(--marmol-sombra); font-size: 1.05rem; }
 .reino .leer { display: inline-block; margin-top: 8px; color: var(--terracota-claro); font-size: .95rem; }
-.pin-n { flex: 0 0 38px; height: 38px; border-radius: 50%; background: var(--terracota); border: 2px solid var(--oro); display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif; font-weight: 700; }
+.pin-n { flex: 0 0 38px; height: 38px; border-radius: 50%; background: var(--terracota); border: 2px solid var(--reborde); display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif; font-weight: 700; }
 .reparto-obra { margin: 0; padding: 10px 16px; text-align: center; font-size: .9rem; font-style: italic; color: var(--muted); border-top: 1px solid var(--border); }
 @media (max-width: 600px) { .reparto-scroll, .paso { height: 420px; } .reparto-fondo { margin-bottom: -420px; background-size: 220% auto; } }
 @media (prefers-reduced-motion: reduce) { .reparto-fondo, .paso-caja { transition: none; } .desliza { animation: none; } }
@@ -286,7 +330,7 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 .cap-cuerpo { font-size: 1.22rem; line-height: 1.8; }
 .cap-cuerpo::after { content: ''; display: table; clear: both; }
 .cap-cuerpo > p:first-child::first-letter {
-  font-family: 'Cinzel Decorative', serif; float: left; font-size: 4.2rem; line-height: .85; margin: 6px 10px 0 0; color: var(--oro);
+  font-family: 'Cinzel Decorative', serif; float: left; font-size: 3.6em; line-height: .9; margin: .06em .1em 0 0; color: var(--oro);
 }
 
 .pintura { margin: 8px 0 18px; width: 46%; }
@@ -294,15 +338,15 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 .pintura.der { float: right; margin-left: 28px; }
 .pintura.alta { width: 300px; max-width: 100%; margin: 10px auto 24px; float: none; clear: both; }
 .pintura img {
-  width: 100%; display: block; border: 5px solid var(--oro);
-  box-shadow: 0 0 0 3px var(--negro), 0 0 0 6px var(--terracota), 0 14px 30px rgba(0,0,0,.6);
+  width: 100%; display: block; border: 5px solid var(--reborde);
+  box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 6px var(--reborde2), 0 14px 30px rgba(0,0,0,.6);
 }
 .pintura figcaption { font-size: .9rem; font-style: italic; margin-top: 10px; line-height: 1.35; }
 @media (max-width: 640px) { .pintura.izq, .pintura.der { float: none; width: 100%; margin: 14px 0 22px; } }
 
 .astro {
   clear: both; margin: 26px 0 10px; padding: 18px 22px; background: rgba(194, 96, 58, .14);
-  border-left: 4px solid var(--oro); font-size: 1.12rem; line-height: 1.65;
+  border-left: 4px solid var(--reborde); font-size: 1.12rem; line-height: 1.65;
 }
 .astro b { font-family: 'Cinzel', serif; color: var(--oro); font-size: .95rem; letter-spacing: .04em; }
 .astro p { margin: 8px 0 0; font-style: italic; }
@@ -318,7 +362,7 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 #date-display { cursor: pointer; }
 .cal {
   position: absolute; top: 100%; left: 0; z-index: 20; margin-top: 6px; width: 300px; padding: 14px;
-  background: var(--negro2); border: 2px solid var(--oro); outline: 1px solid var(--terracota); outline-offset: 3px;
+  background: var(--negro2); border: 2px solid var(--reborde); outline: 1px solid var(--reborde2); outline-offset: 3px;
   box-shadow: 0 18px 40px rgba(0,0,0,.7); font-family: 'Cormorant Garamond', serif; letter-spacing: 0;
 }
 .cal::before {
@@ -328,20 +372,20 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 }
 .cal-head { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
 .cal-head select {
-  flex: 1; background: var(--marmol); color: var(--negro); border: 0; border-bottom: 2px solid var(--terracota);
+  flex: 1; background: var(--marmol); color: var(--negro); border: 0; border-bottom: 2px solid var(--reborde2);
   padding: 5px 4px; font-family: 'Cinzel', serif; font-size: .85rem; cursor: pointer;
 }
 .cal-anio { flex: 0 0 76px !important; }
 .cal-nav { background: none; border: 1px solid var(--border); color: var(--oro); width: 30px; height: 30px; font-size: 1.3rem; line-height: 1; cursor: pointer; }
 .cal-nav:hover { background: var(--oro); color: var(--negro); }
 .cal-dias, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
-.cal-dias span { font-family: 'Cinzel', serif; font-size: .72rem; color: var(--terracota-claro); padding-bottom: 4px; }
+.cal-dias span { font-family: 'Cinzel', serif; font-size: .8rem; color: var(--terracota-claro); padding-bottom: 4px; }
 .dia {
   aspect-ratio: 1; background: rgba(0,0,0,.25); border: 1px solid transparent; color: var(--marmol);
   font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 600; cursor: pointer;
 }
-.dia:hover { border-color: var(--oro); color: var(--oro); }
-.dia.hoy { border-color: var(--terracota); }
+.dia:hover { border-color: var(--reborde); color: var(--oro); }
+.dia.hoy { border-color: var(--reborde2); }
 .dia.sel { background: var(--oro); color: var(--negro); }
 .cal-pie { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
 .cal-pie button { background: none; border: 0; color: var(--oro); font-family: 'Cinzel', serif; font-size: .8rem; cursor: pointer; letter-spacing: .05em; }
@@ -353,7 +397,7 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 #time-display { cursor: pointer; }
 #time-display:disabled { cursor: not-allowed; }
 .reloj { width: 220px; }
-.reloj-titulos { display: grid; grid-template-columns: 1fr 20px 1fr; text-align: center; font-family: 'Cinzel', serif; font-size: .72rem; color: var(--terracota-claro); padding-bottom: 6px; }
+.reloj-titulos { display: grid; grid-template-columns: 1fr 20px 1fr; text-align: center; font-family: 'Cinzel', serif; font-size: .8rem; color: var(--terracota-claro); padding-bottom: 6px; }
 .reloj-titulos span:last-child { grid-column: 3; }
 .reloj-cols { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; }
 .reloj-col {
@@ -372,7 +416,7 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
   background: rgba(23, 17, 13, .72); opacity: 0; transition: all .5s ease-in-out;
 }
 .ov-border {
-  position: absolute; inset: 0; border: 2px solid var(--oro); border-radius: 999px 999px 0 0;
+  position: absolute; inset: 0; border: 2px solid var(--reborde); border-radius: 999px 999px 0 0;
   opacity: 0; transform: rotate(10deg); transition: all .5s ease-in-out;
 }
 .ov-content { position: relative; transition: all .5s ease-in-out; }
@@ -391,7 +435,7 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 }
 .ov-bottom {
   position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); white-space: nowrap;
-  font-family: 'Cinzel', serif; font-size: .55rem; text-transform: uppercase; padding: 0 5px 0 8px;
+  font-family: 'Cinzel', serif; font-size: .7rem; text-transform: uppercase; padding: 0 5px 0 8px;
   color: var(--oro); background: var(--negro); opacity: 0; letter-spacing: 7px; transition: all .5s ease-in-out;
 }
 .god .arch:hover .ov { opacity: 1; }
@@ -402,8 +446,8 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 .god .arch:hover .ov-trail { animation: ov-trail 1s ease-in-out; }
 @keyframes ov-cursor {
   0% { border-right: 1px solid transparent; }
-  10% { border-right: 1px solid var(--oro); }
-  80% { border-right: 1px solid var(--oro); }
+  10% { border-right: 1px solid var(--reborde); }
+  80% { border-right: 1px solid var(--reborde); }
   100% { border-right: 1px solid transparent; }
 }
 @keyframes ov-trail {
@@ -450,10 +494,10 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
   color: var(--negro); transition: all 2s ease;
 }
 .moneda-buho { width: 26px; height: 26px; margin-bottom: 2px; }
-.moneda-estado { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 12px; letter-spacing: 1px; margin-top: 2px; }
+.moneda-estado { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 13px; letter-spacing: 1px; margin-top: 2px; }
 .moneda:hover .moneda-texto { color: var(--oro); }
 .moneda:focus-visible { outline: none; }
-.moneda:focus-visible .moneda-anillo { border-style: solid; border-color: var(--terracota); }
+.moneda:focus-visible .moneda-anillo { border-style: solid; border-color: var(--reborde2); }
 /* Silenciada: moneda de bronce gastado */
 .moneda[aria-pressed="false"] { background: radial-gradient(circle at 35% 30%, #b9a27a 0%, #8a7350 50%, #5c4a30 100%); }
 .moneda[aria-pressed="false"] .moneda-texto { color: rgba(23, 17, 13, .75); }
@@ -465,7 +509,7 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 .reparto-puntos { display: flex; justify-content: center; gap: 10px; padding: 10px 0 0; }
 .reparto-puntos button {
   width: 11px; height: 11px; padding: 0; border-radius: 50%; cursor: pointer;
-  background: transparent; border: 1px solid var(--oro); transition: background .4s;
+  background: transparent; border: 1px solid var(--reborde); transition: background .4s;
 }
 .reparto-puntos button.activo { background: var(--oro); }
 
@@ -474,10 +518,147 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 .hist-view::before { display: none; }
 .hist-portada {
   position: relative; height: min(70vh, 560px); margin: 0 -24px; background-size: cover; background-position: center 30%;
-  display: flex; align-items: flex-end; border-bottom: 4px solid var(--oro);
+  display: flex; align-items: flex-end; border-bottom: 4px solid var(--reborde);
 }
 .hist-portada::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 40%, var(--negro) 100%); }
 .hist-portada-tit { position: relative; z-index: 1; padding: 24px; }
 .hist-portada-tit h3 { font-size: 3rem; margin: 0; }
-.hist-view .hist-text { max-width: 720px; margin: 24px auto 0; }
-.hist-view .hist-text > p:first-child::first-letter { font-family: 'Cinzel Decorative', serif; font-size: 3.2rem; float: left; line-height: .9; margin: 4px 8px 0 0; color: var(--oro); }
+.hist-view .hist-text { line-height: 1.75; margin: 24px 0 0; }
+/* El primer párrafo contiene su capitular, para que nunca invada el siguiente */
+.hist-view .hist-text > p:first-child, .cap-cuerpo > p:first-child { display: flow-root; }
+.hist-view .hist-text > p:first-child::first-letter { font-family: 'Cinzel Decorative', serif; font-size: 3.6em; float: left; line-height: .9; margin: .06em .1em 0 0; color: var(--oro); }
+
+/* El Panteón: pantalla aparte para elegir un personaje y leer su historia */
+.panteon {
+  position: fixed; inset: var(--marco); z-index: 50; overflow-y: auto; overscroll-behavior: contain;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(196, 139, 159, .38), transparent 70%),
+    radial-gradient(ellipse 55% 45% at 0% 100%, rgba(167, 155, 208, .32), transparent 70%),
+    linear-gradient(160deg, #4a3742 0%, #3a2d3c 45%, #2f2740 100%);
+  animation: panteonAbrir .5s ease; isolation: isolate;
+}
+.panteon::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: url("img/fondo-griego.svg") center / 160px 160px repeat; opacity: .14;
+}
+.panteon[hidden], .panteon [hidden] { display: none; }
+@keyframes panteonAbrir { from { opacity: 0; transform: scale(1.02); } to { opacity: 1; transform: none; } }
+.panteon-btn {
+  position: fixed; top: calc(var(--marco) + 16px); z-index: 4; background: var(--ciruela); color: var(--oro);
+  border: 2px solid var(--reborde); outline: 1px solid var(--reborde2); outline-offset: 3px;
+  padding: 8px 18px; font-family: 'Cinzel', serif; font-size: .95rem; letter-spacing: .05em; cursor: pointer;
+}
+.panteon-btn:hover { background: var(--reborde); color: var(--ciruela); }
+.panteon-cerrar { right: calc(var(--marco) + 16px); }
+.panteon-volver { left: calc(var(--marco) + 16px); }
+.panteon-galeria, .panteon-historia { max-width: 1100px; margin: 0 auto; padding: 80px 16px 60px; }
+.panteon-galeria { text-align: center; }
+.panteon-tit { font-family: 'Cinzel Decorative', serif; color: var(--oro); font-size: clamp(2.2rem, 6vw, 3.6rem); margin: 0 0 10px; }
+.panteon-intro { max-width: 640px; margin: 0 auto 18px; font-size: 1.35rem; line-height: 1.6; color: var(--marmol); }
+.panteon-intro em { color: var(--reborde); }
+.panteon-sub { font-size: 1.3rem; font-style: italic; color: var(--marmol-sombra); margin: 0 0 40px; }
+.panteon-grupo { margin-bottom: 48px; }
+.panteon-grupo h3 { font-size: 1.5rem; margin-bottom: 22px; }
+.panteon-grupo h3 .greek { display: block; font-size: .8rem; margin-bottom: 4px; }
+.panteon-grupo h3::after { content: ''; display: block; width: 120px; height: 2px; margin: 12px auto 0; background: linear-gradient(90deg, transparent, var(--reborde), transparent); }
+.panteon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 20px; }
+.panteon-item {
+  background: none; border: 0; padding: 0; cursor: pointer; color: var(--marmol); font-family: 'Cinzel', serif;
+  display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .35s ease;
+}
+.panteon-retrato {
+  display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 10px;
+  border-radius: 999px 999px 0 0; border: 4px solid var(--reborde);
+  box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 5px var(--reborde2), 0 12px 26px rgba(0,0,0,.5);
+  filter: sepia(.25) brightness(.9); transition: filter .35s, box-shadow .35s;
+}
+.panteon-retrato.hist-empty { font-size: 3.4rem; }
+.panteon-item b { font-size: 1.05rem; color: var(--oro); }
+.panteon-item small { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1rem; color: var(--marmol-sombra); }
+.panteon-item:hover, .panteon-item:focus-visible { transform: translateY(-6px); outline: none; }
+.panteon-item:hover .panteon-retrato, .panteon-item:focus-visible .panteon-retrato {
+  filter: none; box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 5px var(--reborde2), 0 0 30px rgba(220, 170, 181, .55);
+}
+.panteon-abrir-wrap { text-align: center; margin-top: 8px; }
+@media (max-width: 600px) {
+  .panteon-grid { grid-template-columns: repeat(2, 1fr); gap: 22px 14px; }
+  .panteon-btn { top: calc(var(--marco) + 10px); padding: 6px 12px; font-size: .85rem; }
+}
+
+/* Los Arcanos: cartas de tarot ilustradas con pinturas griegas */
+.arcanos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 26px 20px; }
+.arcano-item { background: none; border: 0; padding: 0; cursor: pointer; transition: transform .35s ease; }
+.arcano-item:hover, .arcano-item:focus-visible { transform: translateY(-8px) rotate(-1deg); outline: none; }
+.carta {
+  position: relative; display: flex; flex-direction: column; aspect-ratio: 7 / 12; padding: 8px;
+  background: linear-gradient(160deg, #3a2d3c, var(--ciruela)); border: 2px solid var(--reborde);
+  outline: 1px solid var(--reborde2); outline-offset: -6px; border-radius: 10px;
+  box-shadow: 0 0 0 2px var(--ciruela), 0 12px 26px rgba(0,0,0,.5); transition: box-shadow .35s;
+}
+.arcano-item:hover .carta, .arcano-item:focus-visible .carta { box-shadow: 0 0 0 2px var(--ciruela), 0 0 28px rgba(220, 170, 181, .55); }
+.carta img {
+  flex: 1; min-height: 0; width: 100%; object-fit: cover; border-radius: 999px 999px 4px 4px;
+  border: 2px solid var(--reborde); filter: sepia(.2); transition: filter .35s;
+}
+.arcano-item:hover .carta img { filter: none; }
+.carta-num { font-family: 'Cinzel', serif; color: var(--oro); text-align: center; font-size: .95rem; padding: 2px 0 6px; letter-spacing: .1em; }
+.carta-nombre { font-family: 'Cinzel', serif; color: var(--marmol); text-align: center; font-size: .88rem; padding: 8px 2px 2px; line-height: 1.2; }
+.carta-astro {
+  position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%);
+  width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%;
+  background: var(--ciruela); border: 2px solid var(--reborde); color: var(--oro); font-size: 1.1rem;
+}
+/* Vista de un arcano */
+.arcano-vista {
+  position: fixed; inset: var(--marco); z-index: 55; display: grid; place-items: center; padding: 16px; overflow-y: auto;
+  background: rgba(30, 22, 34, .88); backdrop-filter: blur(4px); animation: panteonAbrir .4s ease;
+}
+.arcano-vista[hidden] { display: none; }
+.arcano-vista-in {
+  position: relative; max-width: 880px; width: 100%; padding: 32px; background: var(--card);
+  border: 2px solid var(--reborde); outline: 1px solid var(--reborde2); outline-offset: -8px;
+}
+#arcano-contenido { display: grid; grid-template-columns: 260px 1fr; gap: 32px; align-items: start; }
+.carta-grande .carta-num { font-size: 1.2rem; }
+.carta-grande .carta-nombre { font-size: 1rem; }
+.carta-grande .carta-astro { width: 44px; height: 44px; font-size: 1.4rem; bottom: 40px; }
+.arcano-cerrar { position: absolute; top: 12px; right: 12px; padding: 4px 12px; }
+.arcano-texto h3 { font-size: 2rem; margin-bottom: 8px; }
+.arcano-texto .greek { margin: 0; }
+.arcano-texto p { line-height: 1.65; }
+.arcano-corresp { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.arcano-corresp span { border: 1px solid var(--reborde); padding: 2px 12px; border-radius: 999px; font-family: 'Cinzel', serif; font-size: .85rem; color: var(--reborde); }
+.arcano-clave { font-style: italic; color: var(--terracota-claro); font-size: 1.2rem; }
+.arcano-texto .luz { color: var(--oro); }
+.arcano-texto .sombra { color: var(--lavanda-texto); }
+.arcano-nav { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.arcano-nav .panteon-btn { position: static; font-size: .8rem; }
+@media (max-width: 700px) {
+  .arcanos-grid { grid-template-columns: repeat(2, 1fr); gap: 18px 14px; }
+  .arcano-vista-in { padding: 24px 16px; }
+  #arcano-contenido { grid-template-columns: 1fr; }
+  #arcano-contenido .carta { max-width: 220px; margin: 0 auto; }
+}
+
+/* Buscador del Panteón: inscripción griega que al tocarla habla en español */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.panteon-buscar {
+  /* Centrado bajo el título de la galería, lejos de los botones */
+  position: relative; margin: -16px auto 44px;
+  display: flex; flex-direction: row; align-items: center; gap: 8px; width: 230px; padding: 0 16px;
+  background: rgba(44, 33, 50, .55); border: 1px solid rgba(220, 170, 181, .55); border-radius: 999px;
+  backdrop-filter: blur(3px); transition: width .35s ease, border-color .25s, background .25s;
+}
+.panteon-buscar:hover { border-color: var(--reborde); }
+.panteon-buscar:focus-within { width: 290px; border-color: var(--oro); background: rgba(44, 33, 50, .8); }
+.panteon-buscar svg { flex: none; width: 15px; height: 15px; fill: none; stroke: var(--reborde); stroke-width: 1.6; stroke-linecap: round; }
+.panteon-buscar input {
+  flex: 1; min-width: 0; height: 36px; background: none; border: 0; color: var(--marmol);
+  font-family: 'Cormorant Garamond', Georgia, serif; font-size: 1.05rem;
+}
+.panteon-buscar input:focus { outline: none; }
+.panteon-buscar input::placeholder { color: var(--reborde); opacity: 1; font-family: 'Cinzel', serif; font-size: .78rem; letter-spacing: .3em; }
+.panteon-buscar input:focus::placeholder { color: var(--muted); font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1.1rem; letter-spacing: 0; }
+.panteon-buscar input::-webkit-search-cancel-button { filter: invert(.8); }
+.panteon-nada { text-align: center; }
+@media (max-width: 600px) { .panteon-buscar, .panteon-buscar:focus-within { width: 100%; max-width: 320px; } }

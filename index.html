@@ -12,7 +12,8 @@
   <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
 </head>
 <body>
-  <div class="greca"></div>
+  <!-- Marco de ángeles que rodea toda la web -->
+  <div class="marco-web" aria-hidden="true"></div>
 
   <header class="hero">
     <figure class="tondo">
@@ -28,8 +29,9 @@
       <nav class="tabs">
         <button class="tab active" data-tab="natal">Carta natal</button>
         <button class="tab" data-tab="compat">Compatibilidad</button>
-        <button class="tab" data-tab="historia">Un poco de historia</button>
+        <button class="tab" data-tab="historia">El Panteón</button>
         <button class="tab" data-tab="mitos">La historia de los dioses</button>
+        <button class="tab" data-tab="arcanos">Los Arcanos</button>
       </nav>
     </div>
   </header>
@@ -113,13 +115,12 @@
         </div>
       </div>
     </section>
-    <!-- UN POCO DE HISTORIA -->
+    <!-- EL PANTEÓN -->
     <section id="historia" class="panel">
-      <h2 class="section-title">Μῦθοι · Un poco de historia</h2>
-      <p class="olimpo-sub">Los mitos griegos, contados personaje por personaje.</p>
+      <h2 class="section-title">Πάνθεον · El Panteón</h2>
+      <p class="olimpo-sub">Todos los dioses de Grecia, reunidos: sus mitos, contados personaje por personaje.</p>
       <div id="reparto" class="card reparto"></div>
-      <div id="hist-list" class="hist-list"></div>
-      <article id="hist-view" class="card hist-view"></article>
+      <p class="panteon-abrir-wrap"><button class="tab panteon-abrir">Abrir el Panteón</button></p>
     </section>
     <!-- LA HISTORIA DE LOS DIOSES -->
     <section id="mitos" class="panel">
@@ -129,15 +130,51 @@
       <nav id="mitos-indice" class="mitos-indice"></nav>
       <div id="mitos-libro" class="libro"></div>
     </section>
+    <!-- LOS ARCANOS -->
+    <section id="arcanos" class="panel">
+      <h2 class="section-title">Ἀπόρρητα · Los Arcanos</h2>
+      <p class="olimpo-sub">Los 22 Arcanos Mayores del tarot, cada uno con su astro y el mito griego que lo ilustra. Juntos cuentan el viaje del Loco: del vacío del principio a la plenitud del Mundo.</p>
+      <div id="arcanos-grid" class="arcanos-grid"></div>
+    </section>
   </main>
+
+  <!-- Vista de un arcano -->
+  <div id="arcano-vista" class="arcano-vista" hidden>
+    <div class="arcano-vista-in" role="dialog" aria-modal="true" aria-labelledby="arcano-nombre">
+      <button class="panteon-btn arcano-cerrar" aria-label="Cerrar">✕</button>
+      <div id="arcano-contenido"></div>
+    </div>
+  </div>
 
   <div class="greca"></div>
   <footer>
     Cálculos astronómicos con astronomy-engine · Casas iguales · Solo con fines de entretenimiento<br>
     Obras de dominio público vía Wikimedia Commons
   </footer>
+  <!-- EL PANTEÓN: pantalla aparte para elegir un dios y leer su historia -->
+  <div id="panteon" class="panteon" hidden>
+    <button class="panteon-btn panteon-cerrar" aria-label="Cerrar el Panteón">✕ Cerrar</button>
+    <div class="panteon-galeria">
+      <p class="greek">ΠΑΝΘΕΟΝ</p>
+      <h2 class="panteon-tit">El Panteón</h2>
+      <p class="panteon-intro">En astrología, cada planeta es un dios del panteón. Tu carta natal es tu <em>panteón personal</em>: todos los dioses viven dentro de ti, cada uno con su luz y su sombra.</p>
+      <p class="panteon-sub">Elige a un dios, un titán o un semidiós para conocer su historia.</p>
+      <label class="panteon-buscar">
+        <span class="visually-hidden">Buscar un dios en el Panteón</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        <input type="search" id="panteon-q" placeholder="ΑΝΑΖΗΤΗΣΙΣ" autocomplete="off" data-gr="ΑΝΑΖΗΤΗΣΙΣ" data-es="Busca un dios, un mito…">
+      </label>
+      <div id="panteon-grupos"></div>
+    </div>
+    <div class="panteon-historia" hidden>
+      <button class="panteon-btn panteon-volver">← Volver al Panteón</button>
+      <article id="hist-view" class="card hist-view"></article>
+    </div>
+  </div>
+
   <script src="historias.js"></script>
   <script src="mitologia.js"></script>
+  <script src="arcanos.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
