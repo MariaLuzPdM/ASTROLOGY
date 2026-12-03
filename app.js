@@ -1,0 +1,689 @@
+// ===== Datos =====
+const SIGNS = [
+  { n: 'Aries', g: '♈', el: 'Fuego', mod: 'Cardinal', kw: 'con impulso, valentía y espíritu pionero' },
+  { n: 'Tauro', g: '♉', el: 'Tierra', mod: 'Fijo', kw: 'con calma, constancia y búsqueda de seguridad' },
+  { n: 'Géminis', g: '♊', el: 'Aire', mod: 'Mutable', kw: 'con curiosidad, ingenio y necesidad de variedad' },
+  { n: 'Cáncer', g: '♋', el: 'Agua', mod: 'Cardinal', kw: 'con sensibilidad, protección y apego al hogar' },
+  { n: 'Leo', g: '♌', el: 'Fuego', mod: 'Fijo', kw: 'con creatividad, orgullo y deseo de brillar' },
+  { n: 'Virgo', g: '♍', el: 'Tierra', mod: 'Mutable', kw: 'con análisis, detalle y vocación de servicio' },
+  { n: 'Libra', g: '♎', el: 'Aire', mod: 'Cardinal', kw: 'con armonía, diplomacia y sentido estético' },
+  { n: 'Escorpio', g: '♏', el: 'Agua', mod: 'Fijo', kw: 'con intensidad, profundidad y poder de transformación' },
+  { n: 'Sagitario', g: '♐', el: 'Fuego', mod: 'Mutable', kw: 'con optimismo, aventura y sed de sentido' },
+  { n: 'Capricornio', g: '♑', el: 'Tierra', mod: 'Cardinal', kw: 'con disciplina, ambición y responsabilidad' },
+  { n: 'Acuario', g: '♒', el: 'Aire', mod: 'Fijo', kw: 'con originalidad, independencia y visión de futuro' },
+  { n: 'Piscis', g: '♓', el: 'Agua', mod: 'Mutable', kw: 'con empatía, imaginación y conexión espiritual' },
+];
+const EL_COLOR = { Fuego: '#e0703f', Tierra: '#9aa85f', Aire: '#a9c7d6', Agua: '#5b8fbf' };
+
+const PLANETS = [
+  { id: 'Sun', n: 'Sol', g: '☉', th: 'Tu identidad y tu forma de brillar se expresan' },
+  { id: 'Moon', n: 'Luna', g: '☽', th: 'Tus emociones y lo que necesitas para sentirte a salvo se viven' },
+  { id: 'Mercury', n: 'Mercurio', g: '☿', th: 'Piensas y te comunicas' },
+  { id: 'Venus', n: 'Venus', g: '♀', th: 'Amas, disfrutas y valoras' },
+  { id: 'Mars', n: 'Marte', g: '♂', th: 'Actúas, deseas y defiendes lo tuyo' },
+  { id: 'Jupiter', n: 'Júpiter', g: '♃', th: 'Creces y encuentras suerte' },
+  { id: 'Saturn', n: 'Saturno', g: '♄', th: 'Enfrentas tus límites y lecciones' },
+  { id: 'Uranus', n: 'Urano', g: '♅', th: 'Tu generación busca romper moldes' },
+  { id: 'Neptune', n: 'Neptuno', g: '♆', th: 'Tu generación sueña' },
+  { id: 'Pluto', n: 'Plutón', g: '♇', th: 'Tu generación se transforma' },
+];
+
+// Dioses del Olimpo asociados a cada planeta (pinturas de dominio público, Wikimedia Commons)
+const GODS = {
+  Sun: { dios: 'Apolo', gr: 'Ἀπόλλων', img: 'apolo.jpg', pos: '64% 35%', desc: 'Dios de la luz, la música y la profecía. Guía el carro del Sol.', art: 'Poussin · El Parnaso' },
+  Moon: { dios: 'Selene', gr: 'Σελήνη', img: 'selene.jpg', pos: '68% 32%', desc: 'La Luna misma. Cada noche cruza el cielo en su carro de plata y vela el sueño de Endimión.', art: 'Gandolfi · Selene y Endimión' },
+  Mercury: { dios: 'Hermes', gr: 'Ἑρμῆς', img: 'hermes.jpg', pos: '8% 30%', desc: 'Mensajero de los dioses, señor de la palabra y los caminos.', art: 'Bordone · Perseo armado por Mercurio y Minerva' },
+  Venus: { dios: 'Afrodita', gr: 'Ἀφροδίτη', img: 'afrodita.jpg', pos: '50% 30%', desc: 'Nacida de la espuma del mar, diosa del amor y la belleza.', art: 'Bouguereau · El nacimiento de Venus' },
+  Mars: { dios: 'Ares', gr: 'Ἄρης', img: 'marte.jpg', pos: '50% 18%', desc: 'Dios de la guerra y el coraje. Aquí descansa, pensativo, entre batalla y batalla.', art: 'Velázquez · Dios Marte' },
+  Jupiter: { dios: 'Zeus', gr: 'Ζεύς', img: 'zeus.jpg', pos: '22% 20%', desc: 'Rey del Olimpo, señor del rayo y del cielo. Su águila vigila desde lo alto.', art: 'Paris Bordone · Júpiter e Ío' },
+  Saturn: { dios: 'Cronos', gr: 'Κρόνος', img: 'cronos.jpg', pos: '50% 30%', desc: 'Titán del tiempo, padre de los dioses olímpicos.', art: 'Goya · Saturno' },
+  Uranus: { dios: 'Urano', gr: 'Οὐρανός', img: 'urano-zodiaco.jpg', pos: '38% 25%', desc: 'El Cielo primordial que cubría a la Tierra. Aquí, el dios del cielo dentro de la rueda del zodíaco.', art: 'Mosaico romano de Aión y Tellus · s. III d.C.' },
+  Neptune: { dios: 'Poseidón', gr: 'Ποσειδῶν', img: 'poseidon.jpg', pos: '24% 45%', desc: 'Señor de los mares, los terremotos y los caballos.', art: 'Poussin · El triunfo de Neptuno' },
+  Pluto: { dios: 'Hades', gr: 'ᾍδης', img: 'hades.jpg', pos: '42% 50%', desc: 'Rey del inframundo, de mirada sombría y bidente en mano. Cerbero guarda sus puertas.', art: 'Caravaggio · Júpiter, Neptuno y Plutón' },
+};
+
+document.getElementById('gods').innerHTML = PLANETS.map(p => {
+  const g = GODS[p.id];
+  return `<figure class="god">
+    <div class="arch"><img-auto-parallax src="img/${g.img}" alt="${g.dios} — ${g.art}" object-position="${g.pos}" model="fastdepth" trigger="hover gyro" smoothing="250"></img-auto-parallax>
+      <!-- Sobrepantalla con el efecto del card de Uiverse.io (Smit-Prajapati, MIT) -->
+      <div class="ov" aria-hidden="true">
+        <div class="ov-border"></div>
+        <div class="ov-content">
+          <div class="ov-logo"><span class="ov-name"><span class="ov-ini">${g.dios[0]}</span>${g.dios.slice(1)}</span><span class="ov-trail"></span></div>
+          <span class="ov-sub">${g.gr}</span>
+        </div>
+        <span class="ov-bottom">${p.g} ${p.n}</span>
+      </div>
+    </div>
+    <div class="plinth"><div class="name">${g.dios}</div><div class="gr">${g.gr}</div></div>
+    <div class="planet-tag">${p.g} ${p.n}</div>
+    <p class="desc">${g.desc}</p>
+    <div class="art">${g.art}</div>
+  </figure>`;
+}).join('');
+
+const ASPECTS = [
+  { a: 0, n: 'Conjunción', g: '☌', orb: 8, t: 'neu', d: 'energías fusionadas' },
+  { a: 60, n: 'Sextil', g: '⚹', orb: 5, t: 'arm', d: 'oportunidad y fluidez' },
+  { a: 90, n: 'Cuadratura', g: '□', orb: 7, t: 'ten', d: 'tensión que impulsa a crecer' },
+  { a: 120, n: 'Trígono', g: '△', orb: 7, t: 'arm', d: 'armonía natural' },
+  { a: 180, n: 'Oposición', g: '☍', orb: 8, t: 'ten', d: 'polaridad a equilibrar' },
+];
+
+const norm = d => ((d % 360) + 360) % 360;
+const signOf = lon => SIGNS[Math.floor(norm(lon) / 30)];
+const fmtDeg = lon => {
+  const d = norm(lon) % 30;
+  return `${Math.floor(d)}°${String(Math.floor((d % 1) * 60)).padStart(2, '0')}'`;
+};
+
+// ===== Pestañas =====
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab, .panel').forEach(e => e.classList.remove('active'));
+  t.classList.add('active');
+  document.getElementById(t.dataset.tab).classList.add('active');
+}));
+
+// ===== Búsqueda de ciudad (Open-Meteo, sin API key) =====
+const form = document.getElementById('natal-form');
+const cityInput = form.city;
+const results = document.getElementById('city-results');
+let chosenCity = null, searchTimer;
+
+cityInput.addEventListener('input', () => {
+  chosenCity = null;
+  clearTimeout(searchTimer);
+  const q = cityInput.value.trim();
+  if (q.length < 2) { results.innerHTML = ''; return; }
+  searchTimer = setTimeout(async () => {
+    try {
+      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=es`);
+      const data = await r.json();
+      results.innerHTML = '';
+      (data.results || []).forEach(c => {
+        const li = document.createElement('li');
+        li.textContent = [c.name, c.admin1, c.country].filter(Boolean).join(', ');
+        li.onclick = () => { chosenCity = c; cityInput.value = li.textContent; results.innerHTML = ''; };
+        results.appendChild(li);
+      });
+    } catch { results.innerHTML = ''; }
+  }, 300);
+});
+document.addEventListener('click', e => { if (!e.target.closest('.city')) results.innerHTML = ''; });
+
+// Convierte hora local de una zona IANA a Date UTC
+function zonedToUtc(y, mo, d, h, mi, tz) {
+  const target = Date.UTC(y, mo - 1, d, h, mi);
+  let guess = target;
+  for (let i = 0; i < 3; i++) {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric',
+    }).formatToParts(new Date(guess)).map(x => [x.type, +x.value]));
+    const asLocal = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute);
+    guess += target - asLocal;
+  }
+  return new Date(guess);
+}
+
+// ===== Cálculo de la carta =====
+function computeChart(date, lat, lon) {
+  const A = Astronomy;
+  const planets = PLANETS.map(p => {
+    let elon;
+    if (p.id === 'Sun') elon = A.SunPosition(date).elon;
+    else if (p.id === 'Moon') elon = A.EclipticGeoMoon(date).lon;
+    else elon = A.Ecliptic(A.GeoVector(A.Body[p.id], date, true)).elon;
+    // retrógrado: comparar con un día después
+    let retro = false;
+    if (!['Sun', 'Moon'].includes(p.id)) {
+      const next = A.Ecliptic(A.GeoVector(A.Body[p.id], new Date(+date + 864e5), true)).elon;
+      retro = norm(next - elon + 180) - 180 < 0;
+    }
+    return { ...p, lon: elon, retro };
+  });
+
+  // Ascendente y Medio Cielo
+  const ramc = norm(A.SiderealTime(date) * 15 + lon) * Math.PI / 180;
+  const eps = 23.4393 * Math.PI / 180;
+  const phi = lat * Math.PI / 180;
+  const asc = norm(Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps))) * 180 / Math.PI);
+  const mc = norm(Math.atan2(Math.sin(ramc), Math.cos(ramc) * Math.cos(eps)) * 180 / Math.PI);
+  return { planets, asc, mc };
+}
+
+function findAspects(planets) {
+  const out = [];
+  for (let i = 0; i < planets.length; i++)
+    for (let j = i + 1; j < planets.length; j++) {
+      let diff = Math.abs(norm(planets[i].lon - planets[j].lon));
+      if (diff > 180) diff = 360 - diff;
+      for (const a of ASPECTS) {
+        const orb = Math.abs(diff - a.a);
+        if (orb <= a.orb) out.push({ p1: planets[i], p2: planets[j], asp: a, orb });
+      }
+    }
+  return out.sort((x, y) => x.orb - y.orb);
+}
+
+// ===== Rueda SVG =====
+function drawWheel(chart, hasTime) {
+  const svg = document.getElementById('wheel');
+  const C = 250, R1 = 235, R2 = 195, R3 = 150;
+  const ref = hasTime ? chart.asc : 0;
+  const ang = L => (180 + (L - ref)) * Math.PI / 180;
+  const pt = (L, r) => [C + r * Math.cos(ang(L)), C - r * Math.sin(ang(L))];
+  let h = `<circle cx="${C}" cy="${C}" r="${R1}" fill="#241a13" stroke="#d4a94f" stroke-width="2"/>
+           <circle cx="${C}" cy="${C}" r="${R2}" fill="none" stroke="#fff3"/>
+           <circle cx="${C}" cy="${C}" r="${R3}" fill="rgba(0,0,0,.2)" stroke="#fff2"/>`;
+
+  SIGNS.forEach((s, i) => {
+    const [x1, y1] = pt(i * 30, R2), [x2, y2] = pt(i * 30, R1);
+    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff3"/>`;
+    const [tx, ty] = pt(i * 30 + 15, (R1 + R2) / 2);
+    h += `<text x="${tx}" y="${ty}" font-size="22" fill="${EL_COLOR[s.el]}" text-anchor="middle" dominant-baseline="central">${s.g}</text>`;
+  });
+
+  if (hasTime) {
+    for (let i = 0; i < 12; i++) {
+      const L = chart.asc + i * 30;
+      const [x1, y1] = pt(L, 0), [x2, y2] = pt(L, R2);
+      const main = i % 3 === 0;
+      h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${main ? '#d4a94f' : '#fff2'}" stroke-width="${main ? 1.5 : 1}"/>`;
+      const [nx, ny] = pt(L + 15, R3 - 14);
+      h += `<text x="${nx}" y="${ny}" font-size="10" fill="#c9b9a0" text-anchor="middle" dominant-baseline="central">${i + 1}</text>`;
+    }
+    const [ax, ay] = pt(chart.asc, R1 + 8);
+    h += `<text x="${ax + 4}" y="${ay}" font-size="11" fill="#d4a94f" text-anchor="start" dominant-baseline="central">AC</text>`;
+  }
+
+  // Líneas de aspectos
+  findAspects(chart.planets).forEach(({ p1, p2, asp }) => {
+    if (asp.a === 0) return;
+    const [x1, y1] = pt(p1.lon, R3 - 30), [x2, y2] = pt(p2.lon, R3 - 30);
+    const col = asp.t === 'arm' ? '#9aa85f' : '#c2603a';
+    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-opacity=".5"/>`;
+  });
+
+  // Planetas (separar los que se solapan)
+  const placed = [...chart.planets].sort((a, b) => a.lon - b.lon).map(p => ({ p, d: p.lon }));
+  for (let k = 0; k < 3; k++)
+    for (let i = 1; i < placed.length; i++)
+      if (placed[i].d - placed[i - 1].d < 8) placed[i].d = placed[i - 1].d + 8;
+  placed.forEach(({ p, d }) => {
+    const [x, y] = pt(d, R3 + 22);
+    const [tx, ty] = pt(p.lon, R2), [tx2, ty2] = pt(p.lon, R2 - 8);
+    h += `<line x1="${tx}" y1="${ty}" x2="${tx2}" y2="${ty2}" stroke="#d4a94f"/>
+      <g class="planet" data-id="${p.id}"><title>${p.n} en ${signOf(p.lon).n} ${fmtDeg(p.lon)}</title>
+      <circle cx="${x}" cy="${y}" r="13" fill="#17110d" stroke="#d4a94f99"/>
+      <text x="${x}" y="${y}" font-size="15" fill="#f3ece0" text-anchor="middle" dominant-baseline="central">${p.g}</text></g>`;
+  });
+  svg.innerHTML = h;
+
+  svg.querySelectorAll('.planet').forEach(g => g.addEventListener('click', () => {
+    document.querySelectorAll('#planet-table tr').forEach(r => r.classList.toggle('hl', r.dataset.id === g.dataset.id));
+    document.getElementById('interp-' + g.dataset.id)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }));
+}
+
+// ===== Render del resultado =====
+function renderChart(chart, hasTime, name) {
+  const sun = chart.planets[0], moon = chart.planets[1];
+  const items = [['Sol', sun.lon], ['Luna', moon.lon]];
+  if (hasTime) items.push(['Ascendente', chart.asc]);
+  document.getElementById('big3').innerHTML =
+    (name ? `<div style="grid-column:1/-1"><h3>Carta de ${name}</h3></div>` : '') +
+    items.map(([k, L]) => {
+      const s = signOf(L);
+      return `<div class="item"><div class="glyph" style="color:${EL_COLOR[s.el]}">${s.g}</div>
+        <div class="k">${k}</div><div class="v">${s.n}</div><div class="k">${fmtDeg(L)}</div></div>`;
+    }).join('');
+
+  const house = L => hasTime ? Math.floor(norm(L - chart.asc) / 30) + 1 : '–';
+  let rows = chart.planets.map(p => {
+    const s = signOf(p.lon);
+    return `<tr data-id="${p.id}"><td class="g">${p.g}</td><td>${p.n}${p.retro ? ' <span title="Retrógrado">℞</span>' : ''}</td>
+      <td style="color:${EL_COLOR[s.el]}">${s.g} ${s.n}</td><td>${fmtDeg(p.lon)}</td><td>Casa ${house(p.lon)}</td></tr>`;
+  }).join('');
+  if (hasTime) rows += [['AC', 'Ascendente', chart.asc], ['MC', 'Medio Cielo', chart.mc]].map(([g, n, L]) =>
+    `<tr><td class="g">${g}</td><td>${n}</td><td>${signOf(L).g} ${signOf(L).n}</td><td>${fmtDeg(L)}</td><td></td></tr>`).join('');
+  document.getElementById('planet-table').innerHTML = rows;
+
+  let interp = chart.planets.map(p => {
+    const s = signOf(p.lon);
+    const g = GODS[p.id];
+    return `<div class="row" id="interp-${p.id}"><img class="portrait" src="img/${g.img}" style="object-position:${g.pos}" alt="${g.dios}"><div><b>${p.g} ${p.n} en ${s.n}</b> · <i>${g.dios}</i> (${s.el}, ${s.mod}) — ${p.th} ${s.kw}.${p.retro ? ' Al estar retrógrado, esta energía se vive de forma más interna y reflexiva.' : ''}</div></div>`;
+  }).join('');
+  if (hasTime) {
+    const a = signOf(chart.asc);
+    interp = `<div class="row"><b>AC Ascendente en ${a.n}</b> — Los demás te perciben ${a.kw}; es tu forma de presentarte al mundo.</div>` + interp;
+  }
+  document.getElementById('interp').innerHTML = interp;
+
+  const asp = findAspects(chart.planets).slice(0, 14);
+  document.getElementById('aspects').innerHTML = asp.map(({ p1, p2, asp, orb }) =>
+    `<li class="${asp.t}">${p1.g} ${p1.n} ${asp.g} ${p2.g} ${p2.n} — <b>${asp.n}</b><br><small>${asp.d} · orbe ${orb.toFixed(1)}°</small></li>`).join('') || '<li>Sin aspectos mayores.</li>';
+
+  drawWheel(chart, hasTime);
+  document.getElementById('natal-result').classList.remove('hidden');
+  document.getElementById('natal-result').scrollIntoView({ behavior: 'smooth' });
+}
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const msg = document.getElementById('natal-msg');
+  msg.textContent = '';
+  if (!form.date.value) { msg.textContent = 'Elige tu fecha de nacimiento.'; return; }
+  if (typeof Astronomy === 'undefined') { msg.textContent = 'No se pudo cargar la librería astronómica (¿sin internet?).'; return; }
+  try {
+    if (!chosenCity) {
+      const r = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cityInput.value.trim())}&count=1&language=es`);
+      chosenCity = (await r.json()).results?.[0];
+      if (!chosenCity) { msg.textContent = 'No encontré esa ciudad. Prueba con otro nombre.'; return; }
+    }
+    const [y, mo, d] = form.date.value.split('-').map(Number);
+    const hasTime = !form.notime.checked;
+    const [h, mi] = hasTime ? form.time.value.split(':').map(Number) : [12, 0];
+    const utc = zonedToUtc(y, mo, d, h, mi, chosenCity.timezone || 'UTC');
+    renderChart(computeChart(utc, chosenCity.latitude, chosenCity.longitude), hasTime, form.name.value.trim());
+  } catch (err) {
+    console.error(err);
+    msg.textContent = 'Ocurrió un error al calcular la carta.';
+  }
+});
+form.notime.addEventListener('change', () => {
+  document.getElementById('time-display').disabled = form.notime.checked;
+  document.getElementById('reloj').classList.add('hidden');
+});
+
+// ===== Compatibilidad =====
+const sel = { a: null, b: null };
+document.querySelectorAll('.sign-grid').forEach(grid => {
+  grid.innerHTML = SIGNS.map((s, i) => `<button class="sign-btn" data-i="${i}"><span style="color:${EL_COLOR[s.el]}">${s.g}</span>${s.n}</button>`).join('');
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('.sign-btn'); if (!b) return;
+    grid.querySelectorAll('.sign-btn').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel');
+    sel[grid.dataset.who] = +b.dataset.i;
+    if (sel.a !== null && sel.b !== null) showCompat(SIGNS[sel.a], SIGNS[sel.b], sel.a, sel.b);
+  });
+});
+
+const EL_PAIR = {
+  'Fuego-Fuego': [90, 'Pura pasión y energía: se encienden mutuamente, aunque pueden competir.'],
+  'Tierra-Tierra': [85, 'Estabilidad y metas compartidas; una relación sólida y confiable.'],
+  'Aire-Aire': [85, 'Conversación infinita y libertad mutua; una conexión mental brillante.'],
+  'Agua-Agua': [88, 'Comprensión emocional profunda, casi telepática.'],
+  'Aire-Fuego': [92, 'El aire aviva el fuego: entusiasmo, ideas y aventuras juntos.'],
+  'Agua-Tierra': [90, 'El agua nutre la tierra: ternura y seguridad que se complementan.'],
+  'Fuego-Tierra': [55, 'Uno quiere correr y el otro construir; requiere paciencia mutua.'],
+  'Agua-Fuego': [50, 'Vapor intenso: mucha química, pero las emociones pueden chocar.'],
+  'Aire-Tierra': [52, 'Ideas vs. practicidad; pueden aprender mucho si se respetan.'],
+  'Agua-Aire': [58, 'Razón y emoción en diálogo; necesitan traducir sus lenguajes.'],
+};
+
+function showCompat(a, b, ia, ib) {
+  const key = [a.el, b.el].sort().join('-');
+  const [base, elText] = EL_PAIR[key];
+  const dist = Math.min(Math.abs(ia - ib), 12 - Math.abs(ia - ib));
+  const angBonus = { 0: 5, 1: -8, 2: 6, 3: -6, 4: 8, 5: -10, 6: 3 }[dist];
+  const love = Math.max(20, Math.min(99, base + angBonus));
+  const friend = Math.max(20, Math.min(99, base + (a.mod !== b.mod ? 6 : -2) + (dist === 2 || dist === 4 ? 4 : 0)));
+  const work = Math.max(20, Math.min(99, base - 5 + (a.mod === b.mod ? -8 : 8) + (a.el === 'Tierra' || b.el === 'Tierra' ? 6 : 0)));
+  const total = Math.round((love + friend + work) / 3);
+
+  const modText = a.mod === b.mod
+    ? `Ambos son de modalidad ${a.mod.toLowerCase()}, así que se entienden en ritmo, pero pueden chocar si ninguno cede.`
+    : `Sus modalidades (${a.mod} y ${b.mod}) se complementan: uno aporta lo que al otro le falta.`;
+  const angText = {
+    0: 'Comparten signo: es como mirarse al espejo, con lo bueno y lo difícil.',
+    1: 'Son signos vecinos: muy distintos pese a estar cerca, aprenden el uno del otro.',
+    2: 'Forman un sextil: amistad fácil y estímulo mutuo.',
+    3: 'Forman una cuadratura: atracción con fricción, crecimiento a través del desafío.',
+    4: 'Forman un trígono: la combinación más armónica, todo fluye.',
+    5: 'Forman un quincuncio: requieren ajustes constantes para entenderse.',
+    6: 'Son signos opuestos: se atraen como imanes y se equilibran.',
+  }[dist];
+
+  const bar = (k, v) => `<div><b>${k}</b> ${v}%<div class="bar"><i style="width:0" data-w="${v}"></i></div></div>`;
+  const el = document.getElementById('compat-result');
+  el.innerHTML = `<div class="score">
+      <div style="font-size:2.5rem"><span style="color:${EL_COLOR[a.el]}">${a.g}</span> ♥ <span style="color:${EL_COLOR[b.el]}">${b.g}</span></div>
+      <h3>${a.n} & ${b.n}</h3><div class="pct">${total}%</div>
+    </div>
+    <div class="subs">${bar('💞 Amor', love)}${bar('🤝 Amistad', friend)}${bar('💼 Trabajo', work)}</div>
+    <div class="compat-text"><p><b>${a.el} + ${b.el}:</b> ${elText}</p><p>${angText}</p><p>${modText}</p></div>`;
+  el.classList.remove('hidden');
+  requestAnimationFrame(() => el.querySelectorAll('.bar i').forEach(i => i.style.width = i.dataset.w + '%'));
+  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// ===== Un poco de historia =====
+const histList = document.getElementById('hist-list');
+const histView = document.getElementById('hist-view');
+const histArt = (h, cls) => h.img
+  ? `<img class="${cls}" src="img/${h.img}" alt="${h.nombre}" style="object-position:${h.pos || '50% 30%'}" loading="lazy">`
+  : `<div class="${cls} hist-empty">${h.gr.charAt(0)}</div>`;
+
+histList.innerHTML = HISTORIAS.map(h =>
+  `<button class="hist-item" data-id="${h.id}">${histArt(h, 'hist-thumb')}<span>${h.nombre}</span></button>`).join('');
+
+function showHistoria(id) {
+  const h = HISTORIAS.find(x => x.id === id);
+  histList.querySelectorAll('.hist-item').forEach(b => b.classList.toggle('sel', b.dataset.id === id));
+  const texto = h.historia.length
+    ? h.historia.map(p => `<p>${p}</p>`).join('')
+    : '<p class="hist-soon">Esta historia aún no ha sido contada… Pronto las Musas la cantarán.</p>';
+  histView.style.setProperty("--wm", `url("img/${h.fondo || h.img}")`);
+  histView.innerHTML = `
+    <div class="hist-art">${histArt(h, 'hist-big')}${h.obra ? `<figcaption>${h.obra}</figcaption>` : ''}</div>
+    <div class="hist-text">
+      <p class="greek">${h.gr}</p>
+      <h3>${h.nombre}</h3>
+      <p class="hist-title">${h.titulo}</p>
+      ${texto}
+    </div>`;
+}
+histList.addEventListener('click', e => {
+  const b = e.target.closest('.hist-item');
+  if (b) { showHistoria(b.dataset.id); histView.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+});
+showHistoria(HISTORIAS[0].id);
+
+// El reparto del mundo: la pintura grande de fondo y los textos que bajan con un desplazamiento propio.
+// Al avanzar, el encuadre recorre el cuadro: del cielo de Zeus al mar de Poseidón y al inframundo de Hades.
+document.getElementById('reparto').innerHTML = `
+  <div class="reparto-scroll" tabindex="0" aria-label="El reparto del mundo">
+    <div class="reparto-fondo" style="background-image:url('img/${REPARTO.img}')"></div>
+    <div class="paso" data-x="50" data-y="38">
+      <div class="paso-caja">
+        <p class="greek">Ὁ ΚΛΗΡΟΣ</p>
+        <h3>El reparto del mundo</h3>
+        <p>${REPARTO.texto}</p>
+        <p class="desliza">Desliza hacia abajo ↓</p>
+      </div>
+    </div>
+    ${REPARTO.hermanos.map((r, i) => {
+      const h = HISTORIAS.find(x => x.id === r.id);
+      return `<div class="paso" data-x="${r.x}" data-y="${r.y}">
+        <button class="paso-caja reino" data-id="${r.id}">
+          <span class="pin-n">${'ΑΒΓ'[i]}</span>
+          <span><b>${h.nombre}</b> · ${r.reino}<br><small>${r.detalle}</small><br><em class="leer">Leer su historia →</em></span>
+        </button>
+      </div>`;
+    }).join('')}
+  </div>
+  <p class="reparto-obra">${REPARTO.obra}</p>`;
+{
+  const caja = document.querySelector('.reparto-scroll');
+  const fondo = caja.querySelector('.reparto-fondo');
+  const pasos = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    caja.querySelectorAll('.paso').forEach(p => p.classList.toggle('activo', p === e.target));
+    fondo.style.backgroundPosition = `${e.target.dataset.x}% ${e.target.dataset.y}%`;
+  }), { root: caja, threshold: 0.6 });
+  caja.querySelectorAll('.paso').forEach(p => pasos.observe(p));
+}
+document.getElementById('reparto').addEventListener('click', e => {
+  const b = e.target.closest('[data-id]');
+  if (b) { showHistoria(b.dataset.id); histView.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+});
+
+// ===== La historia de los dioses (relato ilustrado) =====
+const ROMANOS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV', 'XV'];
+document.getElementById('mitos-indice').innerHTML = MITOLOGIA.map((c, i) =>
+  `<a href="#cap-${c.id}"><span>${ROMANOS[i]}</span>${c.titulo}</a>`).join('');
+
+let lado = 0;
+document.getElementById('mitos-libro').innerHTML = MITOLOGIA.map((c, i) => {
+  const cuerpo = c.parrafos.map((p, k) => {
+    const pinturas = c.pinturas.filter(x => x.despues === k).map(x => {
+      const cls = x.alta ? 'pintura alta' : `pintura ${lado++ % 2 ? 'der' : 'izq'}`;
+      return `<figure class="${cls} revelar"><img src="img/${x.img}" alt="${x.obra}" loading="lazy"><figcaption>${x.obra}</figcaption></figure>`;
+    }).join('');
+    return `<p>${p}</p>${pinturas}`;
+  }).join('');
+  return `<article class="capitulo" id="cap-${c.id}">
+    <header class="cap-head revelar">
+      <span class="cap-num">Capítulo ${ROMANOS[i]}</span>
+      <span class="greek">${c.gr}</span>
+      <h3>${c.titulo}</h3>
+    </header>
+    <div class="cap-cuerpo">${cuerpo}</div>
+    ${c.astro ? `<aside class="astro revelar"><b>✦ Lo que este mito nos dice en la carta</b><p>${c.astro}</p></aside>` : ''}
+    <div class="cap-fin">✦ ✦ ✦</div>
+  </article>`;
+}).join('');
+
+// Las pinturas y títulos aparecen suavemente al bajar
+const revelador = new IntersectionObserver(entries => entries.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('visible'); revelador.unobserve(e.target); }
+}), { threshold: 0.15 });
+document.querySelectorAll('.revelar').forEach(el => revelador.observe(el));
+document.getElementById('mitos-indice').addEventListener('click', e => {
+  const a = e.target.closest('a'); if (!a) return;
+  e.preventDefault();
+  document.querySelector(a.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+});
+
+// ===== Calendario propio con estilo griego (reemplaza al del navegador) =====
+(() => {
+  const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+  const DIAS = ['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'];
+  const display = document.getElementById('date-display');
+  const hidden = form.date;
+  const cal = document.getElementById('cal');
+  const hoy = new Date();
+  let vista = new Date(1990, 0, 1);
+  let elegido = null;
+  const pad = n => String(n).padStart(2, '0');
+
+  function render() {
+    const y = vista.getFullYear(), m = vista.getMonth();
+    const primero = (new Date(y, m, 1).getDay() + 6) % 7; // lunes = 0
+    const dias = new Date(y, m + 1, 0).getDate();
+    let celdas = '';
+    for (let i = 0; i < primero; i++) celdas += '<span></span>';
+    for (let d = 1; d <= dias; d++) {
+      const sel = elegido && elegido.y === y && elegido.m === m && elegido.d === d;
+      const esHoy = hoy.getFullYear() === y && hoy.getMonth() === m && hoy.getDate() === d;
+      celdas += `<button type="button" class="dia${sel ? ' sel' : ''}${esHoy ? ' hoy' : ''}" data-d="${d}">${d}</button>`;
+    }
+    let anios = '';
+    for (let a = hoy.getFullYear(); a >= 1900; a--) anios += `<option ${a === y ? 'selected' : ''}>${a}</option>`;
+    cal.innerHTML = `
+      <div class="cal-head">
+        <button type="button" class="cal-nav" data-mov="-1" aria-label="Mes anterior">‹</button>
+        <select class="cal-mes">${MESES.map((n, i) => `<option value="${i}" ${i === m ? 'selected' : ''}>${n}</option>`).join('')}</select>
+        <select class="cal-anio">${anios}</select>
+        <button type="button" class="cal-nav" data-mov="1" aria-label="Mes siguiente">›</button>
+      </div>
+      <div class="cal-dias">${DIAS.map(d => `<span>${d}</span>`).join('')}</div>
+      <div class="cal-grid">${celdas}</div>
+      <div class="cal-pie"><button type="button" data-acc="borrar">Borrar</button><button type="button" data-acc="hoy">Hoy</button></div>`;
+  }
+
+  function elegir(y, m, d) {
+    elegido = { y, m, d };
+    hidden.value = `${y}-${pad(m + 1)}-${pad(d)}`;
+    display.value = `${d} de ${MESES[m]} de ${y}`;
+    cerrar();
+  }
+  const abrir = () => { if (elegido) vista = new Date(elegido.y, elegido.m, 1); render(); cal.classList.remove('hidden'); };
+  const cerrar = () => cal.classList.add('hidden');
+
+  display.addEventListener('click', () => cal.classList.contains('hidden') ? abrir() : cerrar());
+  display.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
+  cal.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.d) elegir(vista.getFullYear(), vista.getMonth(), +b.dataset.d);
+    else if (b.dataset.mov) { vista.setMonth(vista.getMonth() + +b.dataset.mov); render(); }
+    else if (b.dataset.acc === 'hoy') elegir(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    else if (b.dataset.acc === 'borrar') { elegido = null; hidden.value = ''; display.value = ''; cerrar(); }
+  });
+  cal.addEventListener('change', e => {
+    if (e.target.classList.contains('cal-mes')) vista.setMonth(+e.target.value);
+    if (e.target.classList.contains('cal-anio')) vista.setFullYear(+e.target.value);
+    render();
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.datepick')) cerrar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+})();
+
+// ===== Selector de hora con estilo griego (reemplaza al del navegador) =====
+(() => {
+  const display = document.getElementById('time-display');
+  const hidden = form.time;
+  const reloj = document.getElementById('reloj');
+  const pad = n => String(n).padStart(2, '0');
+  let [h, m] = hidden.value.split(':').map(Number);
+
+  const columna = (tipo, total, actual) =>
+    `<div class="reloj-col" data-tipo="${tipo}">${Array.from({ length: total }, (_, i) =>
+      `<button type="button" class="dia${i === actual ? ' sel' : ''}" data-v="${i}">${pad(i)}</button>`).join('')}</div>`;
+
+  function render() {
+    reloj.innerHTML = `
+      <div class="reloj-titulos"><span>Hora</span><span>Minutos</span></div>
+      <div class="reloj-cols">${columna('h', 24, h)}<div class="reloj-sep">:</div>${columna('m', 60, m)}</div>
+      <div class="cal-pie"><button type="button" data-acc="mediodia">12:00</button><button type="button" data-acc="listo">Listo ✦</button></div>`;
+    reloj.querySelectorAll('.reloj-col .sel').forEach(b => b.parentElement.scrollTop = b.offsetTop - b.parentElement.clientHeight / 2 + b.clientHeight / 2);
+  }
+  function actualizar() {
+    hidden.value = display.value = `${pad(h)}:${pad(m)}`;
+    reloj.querySelectorAll('.reloj-col').forEach(col => {
+      const v = col.dataset.tipo === 'h' ? h : m;
+      col.querySelectorAll('button').forEach(b => b.classList.toggle('sel', +b.dataset.v === v));
+    });
+  }
+  const cerrar = () => reloj.classList.add('hidden');
+
+  display.addEventListener('click', () => {
+    if (display.disabled) return;
+    if (reloj.classList.contains('hidden')) { reloj.classList.remove('hidden'); render(); } else cerrar();
+  });
+  display.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); display.click(); } });
+  reloj.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.v) { b.closest('.reloj-col').dataset.tipo === 'h' ? h = +b.dataset.v : m = +b.dataset.v; actualizar(); }
+    else if (b.dataset.acc === 'mediodia') { h = 12; m = 0; actualizar(); render(); }
+    else if (b.dataset.acc === 'listo') cerrar();
+  });
+  document.addEventListener('click', e => { if (!e.target.closest('.timepick')) cerrar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrar(); });
+})();
+
+// Ancho del nombre en la sobrepantalla: empieza mostrando la inicial y se despliega completo al pasar el mouse
+function medirNombres() {
+  document.querySelectorAll('.ov-logo').forEach(l => {
+    l.style.setProperty('--w0', l.querySelector('.ov-ini').offsetWidth + 'px');
+    l.style.setProperty('--w', l.querySelector('.ov-name').scrollWidth + 'px');
+  });
+}
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(medirNombres);
+
+// ===== Sonido de arpa al pasar el mouse por las pinturas de los dioses =====
+// Se genera en el navegador (Web Audio), sin archivos. Cada dios es una nota del modo dórico griego.
+(() => {
+  const DORICO = [293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 698.46]; // Re dórico
+  let ctx = null;
+  let activa = true;
+  try { activa = localStorage.getItem('lira') !== 'off'; } catch {}
+  const boton = document.getElementById('lira-toggle');
+  const pintar = () => {
+    boton.querySelector('.moneda-estado').textContent = activa ? 'activada' : 'silenciada';
+    boton.setAttribute('aria-pressed', activa);
+    boton.setAttribute('aria-label', activa ? 'Sonido de arpa activado' : 'Sonido de arpa silenciado');
+  };
+  pintar();
+  boton.addEventListener('click', () => {
+    activa = !activa; pintar();
+    try { localStorage.setItem('lira', activa ? 'on' : 'off'); } catch {}
+    if (activa) pulsar(440);
+  });
+
+  // Eco suave compartido, como el de un templo de piedra
+  let eco = null;
+  function crearEco() {
+    const entrada = ctx.createGain();
+    const delay = ctx.createDelay(1);
+    const retro = ctx.createGain();
+    const tono = ctx.createBiquadFilter();
+    const mezcla = ctx.createGain();
+    delay.delayTime.value = 0.23;
+    retro.gain.value = 0.35;
+    tono.type = 'lowpass'; tono.frequency.value = 1800;
+    mezcla.gain.value = 0.3;
+    entrada.connect(delay).connect(tono).connect(retro).connect(delay);
+    tono.connect(mezcla).connect(ctx.destination);
+    return entrada;
+  }
+
+  // Arpa muy suave: notas redondas (senoidales), ataque delicado y caída larga
+  function pulsar(freq) {
+    if (!activa) return;
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    eco = eco || crearEco();
+    const t = ctx.currentTime;
+    const salida = ctx.createGain();
+    salida.gain.setValueAtTime(0.0001, t);
+    salida.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
+    salida.gain.exponentialRampToValueAtTime(0.0001, t + 3.5);
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = 'lowpass';
+    filtro.frequency.setValueAtTime(freq * 4, t);
+    filtro.frequency.exponentialRampToValueAtTime(freq * 1.2, t + 2);
+    filtro.connect(salida);
+    salida.connect(ctx.destination);
+    salida.connect(eco);
+    // Cuerda de arpa: fundamental + octava + quinta brillante muy tenue, apenas desafinadas para dar calidez
+    [[1, 1, 1], [1.003, 1, 0.5], [2, 1, 0.22], [3, 1, 0.06]].forEach(([mult, , vol]) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq * mult;
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.5 / Math.max(1, mult * 0.8));
+      osc.connect(g).connect(filtro);
+      osc.start(t);
+      osc.stop(t + 3.6);
+    });
+  }
+
+  // Los navegadores solo permiten sonido después de una interacción: se habilita con el primer clic o tecla
+  const desbloquear = () => {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    ctx.resume();
+  };
+  ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, desbloquear, { once: true }));
+
+  document.querySelectorAll('.god .arch').forEach((arch, i) => {
+    arch.addEventListener('mouseenter', () => pulsar(DORICO[i % DORICO.length]));
+  });
+})();
+
+// El reparto del mundo: avanza solo, paso a paso, sin barra de desplazamiento.
+// Se detiene mientras el mouse está encima y retoma al salir.
+{
+  const caja = document.querySelector('.reparto-scroll');
+  const pasos = [...caja.querySelectorAll('.paso')];
+  const puntos = document.createElement('div');
+  puntos.className = 'reparto-puntos';
+  puntos.innerHTML = pasos.map((_, i) => `<button type="button" aria-label="Paso ${i + 1}" data-i="${i}"></button>`).join('');
+  caja.after(puntos);
+  let actual = 0, pausa = false;
+  const ir = i => {
+    actual = (i + pasos.length) % pasos.length;
+    caja.scrollTo({ top: pasos[actual].offsetTop, behavior: 'smooth' });
+    puntos.querySelectorAll('button').forEach((b, k) => b.classList.toggle('activo', k === actual));
+  };
+  puntos.addEventListener('click', e => { const b = e.target.closest('button'); if (b) ir(+b.dataset.i); });
+  caja.addEventListener('mouseenter', () => pausa = true);
+  caja.addEventListener('mouseleave', () => pausa = false);
+  const quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  ir(0);
+  if (!quieto) setInterval(() => {
+    if (!pausa && caja.offsetParent !== null) ir(actual + 1); // solo si la pestaña está visible
+  }, 6000);
+}

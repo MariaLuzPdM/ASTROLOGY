@@ -1,0 +1,471 @@
+/* Paleta inspirada en la cerámica griega de figuras negras y rojas, el mármol y el oro */
+:root {
+  --negro: #17110d;
+  --negro2: #241a13;
+  --terracota: #c2603a;
+  --terracota-claro: #e08a5f;
+  --marmol: #f3ece0;
+  --marmol-sombra: #d9cfbd;
+  --oro: #d4a94f;
+  --text: #f3ece0;
+  --muted: #c9b9a0;
+  --border: rgba(212, 169, 79, 0.35);
+  --card: rgba(36, 26, 19, 0.85);
+  --fuego: #e0703f;
+  --tierra: #9aa85f;
+  --aire: #a9c7d6;
+  --agua: #5b8fbf;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 1.1rem;
+  color: var(--text);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(194, 96, 58, .22), transparent 60%),
+    var(--negro);
+  min-height: 100vh;
+}
+
+/* Greca (meandro griego) */
+.greca {
+  height: 26px;
+  background-color: var(--terracota);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M0 23H23V3H7V17H17V9H11' fill='none' stroke='%2317110d' stroke-width='3'/%3E%3C/svg%3E");
+  background-size: 26px 26px;
+  border-top: 3px solid var(--negro);
+  border-bottom: 3px solid var(--negro);
+}
+
+/* Cabecera con la pintura */
+.hero {
+  display: grid; grid-template-columns: minmax(260px, 440px) 1fr; gap: 40px; align-items: center;
+  max-width: 1100px; margin: 0 auto; padding: 40px 16px;
+}
+@media (max-width: 800px) { .hero { grid-template-columns: 1fr; text-align: center; } }
+.tondo { margin: 0; }
+/* Marco cuadrado fijo: el efecto vive dentro sin deformar la proporción */
+.tondo .frame {
+  position: relative; width: 100%; aspect-ratio: 1; overflow: hidden;
+  border: 8px solid var(--oro);
+  box-shadow: 0 0 0 4px var(--negro), 0 0 0 7px var(--terracota), 0 20px 60px rgba(0,0,0,.7);
+}
+/* La pintura original es redonda: se amplía para que sus esquinas blancas queden fuera del cuadrado */
+.tondo img-auto-parallax {
+  position: absolute; top: -21%; left: -21%; width: 142%; height: 142%; display: block;
+}
+figcaption { text-align: center; color: var(--muted); font-size: .95rem; margin-top: 14px; }
+.greek { font-family: 'Cinzel', serif; letter-spacing: .5em; color: var(--terracota-claro); margin: 0 0 8px; }
+h1 { font-family: 'Cinzel Decorative', serif; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.1; margin: 0 0 16px; color: var(--oro); text-shadow: 0 2px 0 var(--negro); }
+.sub { font-size: 1.3rem; font-style: italic; color: var(--marmol-sombra); margin: 0 0 24px; }
+h2.section-title { font-family: 'Cinzel', serif; text-align: center; color: var(--oro); font-size: 1.7rem; margin: 10px 0 24px; }
+h2.section-title::before, h2.section-title::after { content: ' ✦ '; color: var(--terracota); }
+h3 { font-family: 'Cinzel', serif; font-size: 1.25rem; margin: 0 0 14px; color: var(--oro); letter-spacing: .05em; }
+
+.tabs { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.tab {
+  background: transparent; border: 2px solid var(--oro); color: var(--oro);
+  padding: 10px 22px; cursor: pointer; font-family: 'Cinzel', serif; font-weight: 700; font-size: .95rem; letter-spacing: .08em;
+}
+.tab.active, .tab:hover { background: var(--oro); color: var(--negro); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 32px 16px; }
+.panel { display: none; }
+.panel.active { display: block; animation: fade .5s; }
+@keyframes fade { from { opacity: 0; transform: translateY(8px) } to { opacity: 1 } }
+.hidden { display: none !important; }
+
+/* Tarjetas como placas de mármol oscuro con filete dorado */
+.card {
+  background: var(--card); border: 1px solid var(--border); outline: 1px solid var(--border); outline-offset: -7px;
+  padding: 24px; margin-bottom: 18px;
+}
+
+.form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; align-items: end; }
+label { display: flex; flex-direction: column; gap: 6px; font-family: 'Cinzel', serif; font-size: .85rem; color: var(--muted); letter-spacing: .04em; }
+label.check { flex-direction: row; align-items: center; }
+input:not([type=checkbox]) {
+  background: var(--marmol); border: 0; border-bottom: 3px solid var(--terracota); color: var(--negro);
+  padding: 10px 12px; font-family: 'Cormorant Garamond', serif; font-size: 1.1rem; font-weight: 600;
+}
+input:focus { outline: 2px solid var(--oro); outline-offset: 2px; }
+input:disabled { opacity: .5; }
+.city { position: relative; }
+.dropdown { position: absolute; top: 100%; left: 0; right: 0; z-index: 10; list-style: none; margin: 4px 0 0; padding: 0; background: var(--marmol); border: 2px solid var(--oro); }
+.dropdown:empty { display: none; }
+.dropdown li { padding: 9px 12px; cursor: pointer; color: var(--negro); font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; }
+.dropdown li:hover { background: var(--terracota); color: var(--marmol); }
+.btn {
+  background: var(--terracota); color: var(--marmol); border: 2px solid var(--negro); outline: 2px solid var(--terracota);
+  padding: 12px; font-family: 'Cinzel', serif; font-weight: 700; letter-spacing: .08em; cursor: pointer;
+}
+.btn:hover { background: var(--terracota-claro); }
+.msg { grid-column: 1 / -1; margin: 0; color: var(--terracota-claro); min-height: 1em; }
+
+.big3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; text-align: center; }
+.big3 .glyph { font-size: 2.8rem; }
+.big3 .k { color: var(--muted); font-family: 'Cinzel', serif; font-size: .8rem; letter-spacing: .15em; text-transform: uppercase; }
+.big3 .v { font-family: 'Cinzel', serif; font-size: 1.6rem; font-weight: 700; color: var(--marmol); }
+
+.grid2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+@media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+.wheel-card svg { width: 100%; height: auto; display: block; }
+#wheel text { font-family: 'Cinzel', serif; }
+#wheel .planet { cursor: pointer; }
+#wheel .planet:hover circle { fill: var(--terracota); }
+
+table { width: 100%; border-collapse: collapse; }
+td { padding: 7px 6px; border-bottom: 1px solid var(--border); }
+td.g { font-size: 1.3rem; width: 34px; text-align: center; color: var(--oro); }
+tr.hl { background: rgba(194, 96, 58, .3); }
+
+#interp .row { padding: 12px 0; border-bottom: 1px solid var(--border); line-height: 1.55; }
+#interp .row:last-child { border: 0; }
+#interp b { color: var(--oro); font-family: 'Cinzel', serif; font-size: .95rem; }
+
+.aspects { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.aspects li { padding: 8px 12px; background: rgba(0,0,0,.3); }
+.aspects .arm { border-left: 4px solid var(--tierra); }
+.aspects .ten { border-left: 4px solid var(--terracota); }
+.aspects .neu { border-left: 4px solid var(--oro); }
+
+/* Galería de los dioses: todas las obras con el mismo marco de arco */
+.olimpo { max-width: 1200px; margin: 0 auto; padding: 40px 16px 32px; }
+.olimpo-sub { text-align: center; font-style: italic; color: var(--marmol-sombra); margin: -12px 0 28px; font-size: 1.2rem; }
+.gods { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 26px 20px; }
+.god { margin: 0; text-align: center; cursor: default; }
+.god .arch {
+  aspect-ratio: 3 / 4; overflow: hidden; border-radius: 999px 999px 0 0;
+  border: 5px solid var(--oro); box-shadow: 0 0 0 3px var(--negro), 0 0 0 6px var(--terracota), 0 14px 30px rgba(0,0,0,.6);
+  background: var(--negro2);
+}
+.god img-auto-parallax {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  filter: sepia(.25) saturate(.9) contrast(1.05);
+  transition: filter .6s;
+}
+.god:hover img-auto-parallax { filter: none; }
+.god .plinth { background: var(--terracota); color: var(--marmol); border: 3px solid var(--negro); outline: 2px solid var(--oro); margin-top: 10px; padding: 8px 6px 6px; }
+.god .name { font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; }
+.god .gr { font-size: .95rem; opacity: .85; }
+.god .planet-tag { font-family: 'Cinzel', serif; font-size: .8rem; color: var(--oro); margin-top: 8px; }
+.god .desc { font-size: .98rem; color: var(--marmol-sombra); margin: 6px 4px 0; line-height: 1.35; }
+.god .art { font-size: .8rem; font-style: italic; color: var(--muted); opacity: .75; margin-top: 4px; }
+
+/* Retrato del dios en la interpretación */
+#interp .row { display: flex; gap: 14px; align-items: center; }
+#interp .portrait {
+  flex: 0 0 58px; width: 58px; height: 72px; object-fit: cover; border-radius: 99px 99px 0 0;
+  border: 3px solid var(--oro); box-shadow: 0 0 0 2px var(--terracota);
+}
+
+/* Compatibilidad */
+.compat-layout { display: grid; grid-template-columns: 280px 1fr; gap: 24px; align-items: start; }
+@media (max-width: 800px) { .compat-layout { grid-template-columns: 1fr; } .statue { max-width: 280px; margin: 0 auto; } }
+.statue { margin: 0; }
+.statue .frame {
+  position: relative; width: 100%; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 140px 140px 0 0;
+  border: 6px solid var(--oro); box-shadow: 0 0 0 3px var(--negro), 0 0 0 6px var(--terracota);
+}
+.statue img-auto-parallax {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  filter: sepia(.35) contrast(1.05);
+}
+.pickers { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; }
+@media (max-width: 700px) { .pickers { grid-template-columns: 1fr; } .heart { text-align: center; } }
+.lbl { margin: 0 0 8px; color: var(--muted); font-family: 'Cinzel', serif; font-size: .9rem; }
+.heart { font-size: 2.6rem; color: var(--terracota); }
+.sign-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.sign-btn {
+  background: rgba(0,0,0,.35); border: 1px solid var(--border); color: var(--marmol);
+  padding: 8px 2px; cursor: pointer; font-family: 'Cinzel', serif; font-size: .62rem;
+}
+.sign-btn span { display: block; font-size: 1.5rem; }
+.sign-btn:hover { border-color: var(--oro); }
+.sign-btn.sel { background: var(--terracota); border-color: var(--oro); }
+.sign-btn.sel span { color: var(--marmol) !important; }
+
+.score { text-align: center; }
+.score .pct { font-family: 'Cinzel Decorative', serif; font-size: 4rem; color: var(--oro); }
+.bar { height: 10px; background: rgba(0,0,0,.4); border: 1px solid var(--border); margin: 6px 0 14px; }
+.bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--terracota), var(--oro)); transition: width .8s; }
+.subs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; font-family: 'Cinzel', serif; font-size: .9rem; }
+.compat-text { line-height: 1.6; }
+.compat-text b { color: var(--oro); }
+
+footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24px 16px; font-style: italic; }
+
+/* Un poco de historia */
+.hist-list { display: flex; gap: 14px; overflow-x: auto; padding: 6px 4px 16px; margin-bottom: 8px; scrollbar-color: var(--terracota) transparent; }
+.hist-item { flex: 0 0 92px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--marmol); font-family: 'Cinzel', serif; font-size: .78rem; text-align: center; }
+.hist-thumb {
+  display: block; width: 92px; height: 118px; object-fit: cover; margin-bottom: 6px;
+  border-radius: 99px 99px 0 0; border: 3px solid var(--border); filter: sepia(.4) brightness(.8); transition: filter .3s, border-color .3s;
+}
+.hist-item:hover .hist-thumb, .hist-item.sel .hist-thumb { filter: none; border-color: var(--oro); }
+.hist-item.sel span { color: var(--oro); }
+.hist-empty { display: flex; align-items: center; justify-content: center; background: var(--terracota); color: var(--negro); font-family: 'Cinzel Decorative', serif; font-size: 2.4rem; }
+.hist-view { display: grid; grid-template-columns: 300px 1fr; gap: 32px; align-items: start; }
+@media (max-width: 760px) { .hist-view { grid-template-columns: 1fr; } .hist-art { max-width: 300px; margin: 0 auto; } }
+.hist-big {
+  display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 999px 999px 0 0;
+  border: 5px solid var(--oro); box-shadow: 0 0 0 3px var(--negro), 0 0 0 6px var(--terracota);
+}
+.hist-big.hist-empty { font-size: 6rem; }
+.hist-text h3 { font-size: 2rem; margin-bottom: 4px; }
+.hist-text .greek { margin: 0; }
+.hist-title { font-style: italic; color: var(--terracota-claro); margin: 0 0 18px; font-size: 1.2rem; }
+.hist-text p { line-height: 1.7; }
+.hist-text > p:nth-of-type(3)::first-letter { font-family: 'Cinzel Decorative', serif; font-size: 3.2rem; float: left; line-height: .9; margin: 4px 8px 0 0; color: var(--oro); }
+.hist-soon { font-style: italic; color: var(--muted); }
+
+/* Marca de agua: la pintura completa de cada personaje, tenue, detrás de su historia */
+.hist-view { position: relative; overflow: hidden; isolation: isolate; }
+.hist-view::before {
+  content: ''; position: absolute; inset: 0; z-index: -1;
+  background: var(--wm) center / cover no-repeat;
+  opacity: .12; filter: sepia(.6) blur(1px);
+  -webkit-mask-image: radial-gradient(ellipse at 70% 50%, #000 30%, transparent 85%);
+  mask-image: radial-gradient(ellipse at 70% 50%, #000 30%, transparent 85%);
+}
+
+/* El reparto del mundo: pintura grande con desplazamiento propio y textos que bajan */
+.reparto { padding: 0; overflow: hidden; }
+.reparto-scroll {
+  position: relative; height: 480px; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--oro) transparent;
+}
+.reparto-scroll:focus { outline: 2px solid var(--oro); outline-offset: -2px; }
+.reparto-fondo {
+  position: sticky; top: 0; height: 100%; margin-bottom: -480px;
+  background-size: 140% auto; background-position: 50% 38%; background-repeat: no-repeat;
+  transition: background-position 1.4s cubic-bezier(.6, 0, .2, 1);
+}
+.reparto-fondo::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, rgba(23,17,13,.85) 0%, rgba(23,17,13,.35) 55%, rgba(23,17,13,.1) 100%);
+}
+.paso { position: relative; height: 480px; display: flex; align-items: center; padding: 0 5%; scroll-snap-align: start; }
+.paso-caja {
+  max-width: 440px; padding: 22px 24px; background: rgba(23,17,13,.78); border: 1px solid var(--border);
+  outline: 1px solid var(--border); outline-offset: -7px; backdrop-filter: blur(3px);
+  opacity: 0; transform: translateY(40px); transition: opacity .8s ease, transform .8s ease;
+}
+.paso.activo .paso-caja { opacity: 1; transform: none; }
+.paso-caja h3 { font-size: 1.8rem; margin-bottom: 8px; }
+.paso-caja .greek { margin: 0; }
+.paso-caja p { line-height: 1.6; }
+.desliza { font-family: 'Cinzel', serif; font-size: .8rem; color: var(--oro); letter-spacing: .15em; animation: bajar 1.8s ease-in-out infinite; }
+@keyframes bajar { 50% { transform: translateY(6px); opacity: .6; } }
+.reino { display: flex; gap: 14px; align-items: flex-start; text-align: left; color: var(--marmol); font: inherit; cursor: pointer; }
+.reino:hover { border-color: var(--oro); }
+.reino b { font-family: 'Cinzel', serif; color: var(--oro); font-size: 1.3rem; }
+.reino small { color: var(--marmol-sombra); font-size: 1.05rem; }
+.reino .leer { display: inline-block; margin-top: 8px; color: var(--terracota-claro); font-size: .95rem; }
+.pin-n { flex: 0 0 38px; height: 38px; border-radius: 50%; background: var(--terracota); border: 2px solid var(--oro); display: flex; align-items: center; justify-content: center; font-family: 'Cinzel', serif; font-weight: 700; }
+.reparto-obra { margin: 0; padding: 10px 16px; text-align: center; font-size: .9rem; font-style: italic; color: var(--muted); border-top: 1px solid var(--border); }
+@media (max-width: 600px) { .reparto-scroll, .paso { height: 420px; } .reparto-fondo { margin-bottom: -420px; background-size: 220% auto; } }
+@media (prefers-reduced-motion: reduce) { .reparto-fondo, .paso-caja { transition: none; } .desliza { animation: none; } }
+
+/* La historia de los dioses: relato como libro ilustrado */
+.mitos-nota { text-align: center; font-size: .95rem; color: var(--muted); margin: -16px 0 24px; }
+.mitos-indice {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 6px 18px;
+  max-width: 900px; margin: 0 auto 40px; padding: 20px 24px; border: 1px solid var(--border); outline: 1px solid var(--border); outline-offset: -7px; background: var(--card);
+}
+.mitos-indice a { color: var(--marmol); text-decoration: none; padding: 5px 0; border-bottom: 1px dotted var(--border); }
+.mitos-indice a:hover { color: var(--oro); }
+.mitos-indice span { display: inline-block; width: 42px; font-family: 'Cinzel', serif; color: var(--terracota-claro); }
+
+.libro { max-width: 860px; margin: 0 auto; }
+.capitulo { padding: 24px 0 8px; scroll-margin-top: 20px; }
+.cap-head { text-align: center; margin-bottom: 26px; }
+.cap-num { display: block; font-family: 'Cinzel', serif; letter-spacing: .3em; text-transform: uppercase; font-size: .8rem; color: var(--terracota-claro); }
+.cap-head .greek { display: block; margin: 6px 0 2px; font-size: 1.1rem; }
+.cap-head h3 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0; }
+.cap-cuerpo { font-size: 1.22rem; line-height: 1.8; }
+.cap-cuerpo::after { content: ''; display: table; clear: both; }
+.cap-cuerpo > p:first-child::first-letter {
+  font-family: 'Cinzel Decorative', serif; float: left; font-size: 4.2rem; line-height: .85; margin: 6px 10px 0 0; color: var(--oro);
+}
+
+.pintura { margin: 8px 0 18px; width: 46%; }
+.pintura.izq { float: left; margin-right: 28px; }
+.pintura.der { float: right; margin-left: 28px; }
+.pintura.alta { width: 300px; max-width: 100%; margin: 10px auto 24px; float: none; clear: both; }
+.pintura img {
+  width: 100%; display: block; border: 5px solid var(--oro);
+  box-shadow: 0 0 0 3px var(--negro), 0 0 0 6px var(--terracota), 0 14px 30px rgba(0,0,0,.6);
+}
+.pintura figcaption { font-size: .9rem; font-style: italic; margin-top: 10px; line-height: 1.35; }
+@media (max-width: 640px) { .pintura.izq, .pintura.der { float: none; width: 100%; margin: 14px 0 22px; } }
+
+.astro {
+  clear: both; margin: 26px 0 10px; padding: 18px 22px; background: rgba(194, 96, 58, .14);
+  border-left: 4px solid var(--oro); font-size: 1.12rem; line-height: 1.65;
+}
+.astro b { font-family: 'Cinzel', serif; color: var(--oro); font-size: .95rem; letter-spacing: .04em; }
+.astro p { margin: 8px 0 0; font-style: italic; }
+.cap-fin { clear: both; text-align: center; color: var(--terracota); letter-spacing: 1em; padding: 26px 0 10px; }
+
+.revelar { opacity: 0; transform: translateY(24px); transition: opacity .9s ease, transform .9s ease; }
+.revelar.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .revelar { opacity: 1; transform: none; transition: none; } }
+
+/* Calendario con estilo griego */
+.field { display: flex; flex-direction: column; gap: 6px; font-family: 'Cinzel', serif; font-size: .85rem; color: var(--muted); letter-spacing: .04em; }
+.datepick { position: relative; }
+#date-display { cursor: pointer; }
+.cal {
+  position: absolute; top: 100%; left: 0; z-index: 20; margin-top: 6px; width: 300px; padding: 14px;
+  background: var(--negro2); border: 2px solid var(--oro); outline: 1px solid var(--terracota); outline-offset: 3px;
+  box-shadow: 0 18px 40px rgba(0,0,0,.7); font-family: 'Cormorant Garamond', serif; letter-spacing: 0;
+}
+.cal::before {
+  content: ''; display: block; height: 12px; margin: -14px -14px 12px;
+  background: var(--terracota) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 26 26'%3E%3Cpath d='M0 23H23V3H7V17H17V9H11' fill='none' stroke='%2317110d' stroke-width='3'/%3E%3C/svg%3E") repeat-x;
+  background-size: 12px 12px;
+}
+.cal-head { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+.cal-head select {
+  flex: 1; background: var(--marmol); color: var(--negro); border: 0; border-bottom: 2px solid var(--terracota);
+  padding: 5px 4px; font-family: 'Cinzel', serif; font-size: .85rem; cursor: pointer;
+}
+.cal-anio { flex: 0 0 76px !important; }
+.cal-nav { background: none; border: 1px solid var(--border); color: var(--oro); width: 30px; height: 30px; font-size: 1.3rem; line-height: 1; cursor: pointer; }
+.cal-nav:hover { background: var(--oro); color: var(--negro); }
+.cal-dias, .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.cal-dias span { font-family: 'Cinzel', serif; font-size: .72rem; color: var(--terracota-claro); padding-bottom: 4px; }
+.dia {
+  aspect-ratio: 1; background: rgba(0,0,0,.25); border: 1px solid transparent; color: var(--marmol);
+  font-family: 'Cormorant Garamond', serif; font-size: 1.05rem; font-weight: 600; cursor: pointer;
+}
+.dia:hover { border-color: var(--oro); color: var(--oro); }
+.dia.hoy { border-color: var(--terracota); }
+.dia.sel { background: var(--oro); color: var(--negro); }
+.cal-pie { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border); }
+.cal-pie button { background: none; border: 0; color: var(--oro); font-family: 'Cinzel', serif; font-size: .8rem; cursor: pointer; letter-spacing: .05em; }
+.cal-pie button:hover { color: var(--terracota-claro); }
+@media (max-width: 380px) { .cal { width: calc(100vw - 48px); } }
+
+/* Selector de hora (comparte el estilo del calendario) */
+.timepick { position: relative; }
+#time-display { cursor: pointer; }
+#time-display:disabled { cursor: not-allowed; }
+.reloj { width: 220px; }
+.reloj-titulos { display: grid; grid-template-columns: 1fr 20px 1fr; text-align: center; font-family: 'Cinzel', serif; font-size: .72rem; color: var(--terracota-claro); padding-bottom: 6px; }
+.reloj-titulos span:last-child { grid-column: 3; }
+.reloj-cols { display: grid; grid-template-columns: 1fr 20px 1fr; align-items: center; }
+.reloj-col {
+  position: relative; height: 210px; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding: 0 4px;
+  scrollbar-width: thin; scrollbar-color: var(--terracota) transparent;
+}
+.reloj-col .dia { aspect-ratio: auto; padding: 6px 0; flex: 0 0 auto; }
+.reloj-sep { text-align: center; font-family: 'Cinzel', serif; font-size: 1.6rem; color: var(--oro); }
+
+/* From Uiverse.io by Smit-Prajapati - https://uiverse.io/Smit-Prajapati/spicy-rat-83
+   MIT License, Copyright (c) Smit-Prajapati (Smit Prajapati)
+   Adaptado: sobrepantalla de la galería de dioses, con el nombre del dios en lugar del logo. */
+.god .arch { position: relative; }
+.ov {
+  position: absolute; inset: 0; display: grid; place-content: center; pointer-events: none;
+  background: rgba(23, 17, 13, .72); opacity: 0; transition: all .5s ease-in-out;
+}
+.ov-border {
+  position: absolute; inset: 0; border: 2px solid var(--oro); border-radius: 999px 999px 0 0;
+  opacity: 0; transform: rotate(10deg); transition: all .5s ease-in-out;
+}
+.ov-content { position: relative; transition: all .5s ease-in-out; }
+.ov-logo {
+  position: relative; height: 34px; width: var(--w0, 22px); max-width: 100%; overflow: hidden; margin: 0 auto;
+  transition: all 1s ease-in-out;
+}
+.ov-name {
+  position: absolute; left: 0; top: 0; white-space: nowrap;
+  font-family: 'Cinzel Decorative', serif; font-size: 1.6rem; line-height: 34px; color: var(--oro);
+}
+.ov-trail { position: absolute; right: 0; height: 100%; width: 100%; opacity: 0; }
+.ov-sub {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); margin-top: 32px; white-space: nowrap;
+  color: var(--oro); padding-left: 8px; font-size: .95rem; opacity: 0; transition: all .5s ease-in-out .5s;
+}
+.ov-bottom {
+  position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); white-space: nowrap;
+  font-family: 'Cinzel', serif; font-size: .55rem; text-transform: uppercase; padding: 0 5px 0 8px;
+  color: var(--oro); background: var(--negro); opacity: 0; letter-spacing: 7px; transition: all .5s ease-in-out;
+}
+.god .arch:hover .ov { opacity: 1; }
+.god .arch:hover .ov-logo { width: var(--w, 120px); animation: ov-cursor 1s ease-in-out; }
+.god .arch:hover .ov-border { inset: 12px; opacity: 1; transform: rotate(0); }
+.god .arch:hover .ov-bottom { letter-spacing: 3px; opacity: 1; }
+.god .arch:hover .ov-sub { opacity: 1; letter-spacing: 6px; }
+.god .arch:hover .ov-trail { animation: ov-trail 1s ease-in-out; }
+@keyframes ov-cursor {
+  0% { border-right: 1px solid transparent; }
+  10% { border-right: 1px solid var(--oro); }
+  80% { border-right: 1px solid var(--oro); }
+  100% { border-right: 1px solid transparent; }
+}
+@keyframes ov-trail {
+  0% { background: linear-gradient(90deg, rgba(212,169,79,0) 90%, rgb(212,169,79) 100%); opacity: 0; }
+  30% { background: linear-gradient(90deg, rgba(212,169,79,0) 70%, rgb(212,169,79) 100%); opacity: 1; }
+  70% { background: linear-gradient(90deg, rgba(212,169,79,0) 70%, rgb(212,169,79) 100%); opacity: 1; }
+  95% { background: linear-gradient(90deg, rgba(212,169,79,0) 90%, rgb(212,169,79) 100%); opacity: 0; }
+}
+
+
+/* From Uiverse.io by barisdogansutcu - https://uiverse.io/barisdogansutcu/average-chipmunk-44
+   MIT License, Copyright (c) barisdogansutcu (Barış Doğan Sütçü)
+   Adaptado: botón del arpa con forma de moneda griega (dracma) y los colores de la web. */
+.moneda {
+  --moneda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M51 2C77 1 99 21 98 49c0 30-20 49-48 49C21 98 2 79 2 50 2 22 23 3 51 2Z'/%3E%3C/svg%3E");
+  display: block; margin: -10px auto 30px;
+  border: none; position: relative; width: 112px; height: 112px; padding: 0; z-index: 2; cursor: pointer;
+  -webkit-mask: var(--moneda) no-repeat 50% 50%; mask: var(--moneda) no-repeat 50% 50%;
+  -webkit-mask-size: 100%; mask-size: 100%;
+  background: radial-gradient(circle at 35% 30%, #f1d58a 0%, var(--oro) 45%, #9c7330 100%);
+}
+/* Resplandor que sube desde abajo */
+.moneda::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
+  box-shadow: 0 0 0 0 var(--oro); transition: all 2s ease;
+}
+.moneda:hover::after { box-shadow: 0 -13px 56px 12px rgba(242, 213, 138, .65); }
+/* Relleno oscuro que se abre desde el centro */
+.moneda::before {
+  content: ''; position: absolute; width: 0; height: 100%; left: 50%; top: 50%;
+  transform: translate(-50%, -50%); background: var(--negro); transition: all 1s ease;
+}
+.moneda:hover::before { width: 100%; }
+/* Anillo de puntos del borde, como en las monedas acuñadas */
+.moneda-anillo {
+  position: absolute; inset: 9px; border-radius: 50%; border: 2px dotted rgba(23, 17, 13, .55);
+  z-index: 1; transition: border-color 2s ease;
+}
+.moneda:hover .moneda-anillo { border-color: rgba(212, 169, 79, .7); }
+.moneda-texto {
+  position: absolute; width: 100%; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1;
+  display: flex; flex-direction: column; align-items: center; line-height: 1.1;
+  font-family: 'Cinzel', serif; font-weight: 700; font-size: 15px; letter-spacing: 3px; text-align: center;
+  color: var(--negro); transition: all 2s ease;
+}
+.moneda-buho { width: 26px; height: 26px; margin-bottom: 2px; }
+.moneda-estado { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 12px; letter-spacing: 1px; margin-top: 2px; }
+.moneda:hover .moneda-texto { color: var(--oro); }
+.moneda:focus-visible { outline: none; }
+.moneda:focus-visible .moneda-anillo { border-style: solid; border-color: var(--terracota); }
+/* Silenciada: moneda de bronce gastado */
+.moneda[aria-pressed="false"] { background: radial-gradient(circle at 35% 30%, #b9a27a 0%, #8a7350 50%, #5c4a30 100%); }
+.moneda[aria-pressed="false"] .moneda-texto { color: rgba(23, 17, 13, .75); }
+.moneda[aria-pressed="false"]:hover .moneda-texto { color: var(--muted); }
+
+/* Reparto automático: sin barra de desplazamiento visible */
+.reparto-scroll { overflow-y: hidden; scrollbar-width: none; }
+.reparto-scroll::-webkit-scrollbar { display: none; }
+.reparto-puntos { display: flex; justify-content: center; gap: 10px; padding: 10px 0 0; }
+.reparto-puntos button {
+  width: 11px; height: 11px; padding: 0; border-radius: 50%; cursor: pointer;
+  background: transparent; border: 1px solid var(--oro); transition: background .4s;
+}
+.reparto-puntos button.activo { background: var(--oro); }

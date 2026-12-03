@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Astrología Interactiva</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <!-- Efecto de profundidad en los cuadros: img-auto-parallax (versión CDN oficial) -->
+  <script type="module" src="https://cdn.jsdelivr.net/npm/img-auto-parallax-cdn@0.3/dist/define.mjs"></script>
+  <script src="https://cdn.jsdelivr.net/npm/astronomy-engine@2.1.19/astronomy.browser.min.js"></script>
+</head>
+<body>
+  <div class="greca"></div>
+
+  <header class="hero">
+    <figure class="tondo">
+      <div class="frame">
+        <img-auto-parallax src="img/hesperides.jpg" alt="El jardín de las Hespérides, de Frederic Leighton" object-fit="cover" idle="sway" strength="0.05" smoothing="300"></img-auto-parallax>
+      </div>
+      <figcaption><em>El jardín de las Hespérides</em> · Frederic Leighton, 1892</figcaption>
+    </figure>
+    <div class="hero-text">
+      <p class="greek">ΑΣΤΡΟΛΟΓΙΑ</p>
+      <h1>El Oráculo de las Estrellas</h1>
+      <p class="sub">Descubre lo que el cielo escribió el día en que naciste, como lo leían los antiguos griegos bajo la mirada de los dioses del Olimpo.</p>
+      <nav class="tabs">
+        <button class="tab active" data-tab="natal">Carta natal</button>
+        <button class="tab" data-tab="compat">Compatibilidad</button>
+        <button class="tab" data-tab="historia">Un poco de historia</button>
+        <button class="tab" data-tab="mitos">La historia de los dioses</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="greca"></div>
+
+  <section class="olimpo">
+    <h2 class="section-title">Οἱ Ὀλύμπιοι · Los Dioses del Olimpo</h2>
+    <p class="olimpo-sub">Cada planeta lleva el nombre de un dios. Cuando lees tu carta, son ellos quienes hablan.</p>
+    <!-- From Uiverse.io by barisdogansutcu - https://uiverse.io/barisdogansutcu/average-chipmunk-44
+         MIT License, Copyright (c) barisdogansutcu (Barış Doğan Sütçü)
+         Adaptado: forma de moneda griega (dracma) en lugar de la silueta original. -->
+    <button id="lira-toggle" class="moneda" type="button" aria-pressed="true" title="Sonido de arpa al pasar el mouse">
+      <span class="moneda-anillo"></span>
+      <span class="moneda-texto"><svg class="moneda-buho" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9l5 4h14l5-4-1 8c3 4 3 9 1 13-3 5-8 7-12 7s-9-2-12-7c-2-4-2-9 1-13z" fill="currentColor" opacity=".9"/><circle cx="14.5" cy="19" r="4.6" fill="none" stroke="var(--marmol)" stroke-width="1.6"/><circle cx="25.5" cy="19" r="4.6" fill="none" stroke="var(--marmol)" stroke-width="1.6"/><circle cx="14.5" cy="19" r="1.6" fill="var(--marmol)"/><circle cx="25.5" cy="19" r="1.6" fill="var(--marmol)"/><path d="M18.5 23.5l1.5 2.5 1.5-2.5z" fill="var(--marmol)"/></svg>ΑΡΠΑ<small class="moneda-estado">activada</small></span>
+    </button>
+    <div id="gods" class="gods"></div>
+  </section>
+
+  <div class="greca"></div>
+
+  <main>
+    <!-- CARTA NATAL -->
+    <section id="natal" class="panel active">
+      <h2 class="section-title">Ἡ Γένεσις · Tu carta natal</h2>
+      <form id="natal-form" class="card form">
+        <label>Nombre <input name="name" placeholder="Opcional"></label>
+        <div class="field datepick">
+          <span>Fecha de nacimiento</span>
+          <input type="text" id="date-display" readonly placeholder="Elige el día ✦" aria-haspopup="dialog">
+          <input type="hidden" name="date">
+          <div id="cal" class="cal hidden" role="dialog" aria-label="Calendario"></div>
+        </div>
+        <div class="field timepick">
+          <span>Hora de nacimiento</span>
+          <input type="text" id="time-display" readonly value="12:00" aria-haspopup="dialog">
+          <input type="hidden" name="time" value="12:00">
+          <div id="reloj" class="cal reloj hidden" role="dialog" aria-label="Elegir hora"></div>
+        </div>
+        <label class="check"><input type="checkbox" name="notime"> No sé la hora</label>
+        <label class="city">Ciudad de nacimiento
+          <input name="city" autocomplete="off" placeholder="Ej: Atenas" required>
+          <ul id="city-results" class="dropdown"></ul>
+        </label>
+        <button type="submit" class="btn">Consultar al oráculo</button>
+        <p id="natal-msg" class="msg"></p>
+      </form>
+
+      <div id="natal-result" class="hidden">
+        <div class="card big3" id="big3"></div>
+        <div class="grid2">
+          <div class="card wheel-card"><svg id="wheel" viewBox="0 0 500 500"></svg></div>
+          <div class="card">
+            <h3>Posiciones planetarias</h3>
+            <table id="planet-table"></table>
+          </div>
+        </div>
+        <div class="card"><h3>Interpretación</h3><div id="interp"></div></div>
+        <div class="card"><h3>Aspectos principales</h3><ul id="aspects" class="aspects"></ul></div>
+      </div>
+    </section>
+
+    <!-- COMPATIBILIDAD -->
+    <section id="compat" class="panel">
+      <h2 class="section-title">Ἔρως · Compatibilidad</h2>
+      <div class="compat-layout">
+        <figure class="statue">
+          <div class="frame"><img-auto-parallax src="img/atlas-farnese.jpg" alt="Atlas Farnese sosteniendo la esfera celeste" object-fit="cover" model="fastdepth" idle="sway" smoothing="300"></img-auto-parallax></div>
+          <figcaption><em>Atlas Farnese</em> · sostiene la esfera celeste con las constelaciones del zodíaco (s. II d.C.)</figcaption>
+        </figure>
+        <div>
+          <div class="card">
+            <h3>Elige dos signos</h3>
+            <div class="pickers">
+              <div><p class="lbl">Persona 1</p><div class="sign-grid" data-who="a"></div></div>
+              <div class="heart">❦</div>
+              <div><p class="lbl">Persona 2</p><div class="sign-grid" data-who="b"></div></div>
+            </div>
+          </div>
+          <div id="compat-result" class="card hidden"></div>
+        </div>
+      </div>
+    </section>
+    <!-- UN POCO DE HISTORIA -->
+    <section id="historia" class="panel">
+      <h2 class="section-title">Μῦθοι · Un poco de historia</h2>
+      <p class="olimpo-sub">Los mitos griegos, contados personaje por personaje.</p>
+      <div id="reparto" class="card reparto"></div>
+      <div id="hist-list" class="hist-list"></div>
+      <article id="hist-view" class="card hist-view"></article>
+    </section>
+    <!-- LA HISTORIA DE LOS DIOSES -->
+    <section id="mitos" class="panel">
+      <h2 class="section-title">Θεογονία · La historia de los dioses</h2>
+      <p class="olimpo-sub">La mitología griega contada de principio a fin, con las pinturas que la inmortalizaron.</p>
+      <p class="mitos-nota">Relato inspirado en el enfoque de la astrología humanista de José Millán, que lee cada planeta a través de su mito.</p>
+      <nav id="mitos-indice" class="mitos-indice"></nav>
+      <div id="mitos-libro" class="libro"></div>
+    </section>
+  </main>
+
+  <div class="greca"></div>
+  <footer>
+    Cálculos astronómicos con astronomy-engine · Casas iguales · Solo con fines de entretenimiento<br>
+    Obras de dominio público vía Wikimedia Commons
+  </footer>
+  <script src="historias.js"></script>
+  <script src="mitologia.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
