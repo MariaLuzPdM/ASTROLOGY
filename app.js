@@ -368,25 +368,24 @@ const histArt = (h, cls) => h.img
 histList.innerHTML = HISTORIAS.map(h =>
   `<button class="hist-item" data-id="${h.id}">${histArt(h, 'hist-thumb')}<span>${h.nombre}</span></button>`).join('');
 
+const histTexto = h => h.historia.length
+  ? h.historia.map(p => `<p>${p}</p>`).join('')
+  : '<p class="hist-soon">Esta historia aún no ha sido contada… Pronto las Musas la cantarán.</p>';
+
+// Cada historia se abre con su pintura completa en grande, como portada, y el texto debajo.
 function showHistoria(id) {
   const h = HISTORIAS.find(x => x.id === id);
   histList.querySelectorAll('.hist-item').forEach(b => b.classList.toggle('sel', b.dataset.id === id));
-  const texto = h.historia.length
-    ? h.historia.map(p => `<p>${p}</p>`).join('')
-    : '<p class="hist-soon">Esta historia aún no ha sido contada… Pronto las Musas la cantarán.</p>';
-  histView.style.setProperty("--wm", `url("img/${h.fondo || h.img}")`);
   histView.innerHTML = `
-    <div class="hist-art">${histArt(h, 'hist-big')}${h.obra ? `<figcaption>${h.obra}</figcaption>` : ''}</div>
-    <div class="hist-text">
-      <p class="greek">${h.gr}</p>
-      <h3>${h.nombre}</h3>
-      <p class="hist-title">${h.titulo}</p>
-      ${texto}
-    </div>`;
+    <div class="hist-portada" style="background-image:url('img/${h.fondo || h.img}')">
+      <div class="hist-portada-tit"><p class="greek">${h.gr}</p><h3>${h.nombre}</h3><p class="hist-title">${h.titulo}</p></div>
+    </div>
+    ${h.obra ? `<figcaption>${h.obra}</figcaption>` : ''}
+    <div class="hist-text">${histTexto(h)}</div>`;
 }
 histList.addEventListener('click', e => {
   const b = e.target.closest('.hist-item');
-  if (b) { showHistoria(b.dataset.id); histView.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  if (b) { showHistoria(b.dataset.id); histView.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 });
 showHistoria(HISTORIAS[0].id);
 
