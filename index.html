@@ -27,7 +27,7 @@
       <h1>El Oráculo de las Estrellas</h1>
       <p class="sub">Descubre lo que el cielo escribió el día en que naciste, como lo leían los antiguos griegos bajo la mirada de los dioses del Olimpo.</p>
       <nav class="tabs">
-        <button class="tab active" data-tab="natal">Carta natal</button>
+        <button class="tab" data-tab="natal">Carta natal</button>
         <button class="tab" data-tab="compat">Compatibilidad</button>
         <button class="tab" data-tab="historia">El Panteón</button>
         <button class="tab" data-tab="mitos">La historia de los dioses</button>
@@ -36,26 +36,11 @@
     </div>
   </header>
 
-  <div class="greca"></div>
-
-  <section class="olimpo">
-    <h2 class="section-title">Οἱ Ὀλύμπιοι · Los Dioses del Olimpo</h2>
-    <p class="olimpo-sub">Cada planeta lleva el nombre de un dios. Cuando lees tu carta, son ellos quienes hablan.</p>
-    <!-- From Uiverse.io by barisdogansutcu - https://uiverse.io/barisdogansutcu/average-chipmunk-44
-         MIT License, Copyright (c) barisdogansutcu (Barış Doğan Sütçü)
-         Adaptado: forma de moneda griega (dracma) en lugar de la silueta original. -->
-    <button id="lira-toggle" class="moneda" type="button" aria-pressed="true" title="Sonido de arpa al pasar el mouse">
-      <span class="moneda-anillo"></span>
-      <span class="moneda-texto"><svg class="moneda-buho" viewBox="0 0 40 40" aria-hidden="true"><path d="M8 9l5 4h14l5-4-1 8c3 4 3 9 1 13-3 5-8 7-12 7s-9-2-12-7c-2-4-2-9 1-13z" fill="currentColor" opacity=".9"/><circle cx="14.5" cy="19" r="4.6" fill="none" stroke="var(--marmol)" stroke-width="1.6"/><circle cx="25.5" cy="19" r="4.6" fill="none" stroke="var(--marmol)" stroke-width="1.6"/><circle cx="14.5" cy="19" r="1.6" fill="var(--marmol)"/><circle cx="25.5" cy="19" r="1.6" fill="var(--marmol)"/><path d="M18.5 23.5l1.5 2.5 1.5-2.5z" fill="var(--marmol)"/></svg>ΑΡΠΑ<small class="moneda-estado">activada</small></span>
-    </button>
-    <div id="gods" class="gods"></div>
-  </section>
-
-  <div class="greca"></div>
-
-  <main>
+  <!-- Cada sección se abre en su propia pantalla, como el Panteón -->
+  <main id="seccion" class="panteon seccion" hidden>
+    <button class="panteon-btn panteon-cerrar" id="seccion-cerrar" aria-label="Volver al inicio">✕ Cerrar</button>
     <!-- CARTA NATAL -->
-    <section id="natal" class="panel active">
+    <section id="natal" class="panel">
       <h2 class="section-title">Ἡ Γένεσις · Tu carta natal</h2>
       <form id="natal-form" class="card form">
         <label>Nombre <input name="name" placeholder="Opcional"></label>
@@ -148,8 +133,9 @@
 
   <div class="greca"></div>
   <footer>
-    Cálculos astronómicos con astronomy-engine · Casas iguales · Solo con fines de entretenimiento<br>
-    Obras de dominio público vía Wikimedia Commons
+    Inspirado en la astrología humanista de José Millán
+    <p class="derechos">© María Luz Portillo 2026. Todos los derechos reservados</p>
+    <p class="creado">Creado por María Luz</p>
   </footer>
   <!-- EL PANTEÓN: pantalla aparte para elegir un dios y leer su historia -->
   <div id="panteon" class="panteon" hidden>
@@ -159,11 +145,21 @@
       <h2 class="panteon-tit">El Panteón</h2>
       <p class="panteon-intro">En astrología, cada planeta es un dios del panteón. Tu carta natal es tu <em>panteón personal</em>: todos los dioses viven dentro de ti, cada uno con su luz y su sombra.</p>
       <p class="panteon-sub">Elige a un dios, un titán o un semidiós para conocer su historia.</p>
-      <label class="panteon-buscar">
-        <span class="visually-hidden">Buscar un dios en el Panteón</span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-        <input type="search" id="panteon-q" placeholder="ΑΝΑΖΗΤΗΣΙΣ" autocomplete="off" data-gr="ΑΝΑΖΗΤΗΣΙΣ" data-es="Busca un dios, un mito…">
-      </label>
+      <div class="panteon-herramientas">
+        <label class="panteon-buscar">
+          <span class="visually-hidden">Buscar un dios en el Panteón</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+          <input type="search" id="panteon-q" placeholder="ΑΝΑΖΗΤΗΣΙΣ" autocomplete="off" data-gr="ΑΝΑΖΗΤΗΣΙΣ" data-es="Busca un dios, un mito…">
+        </label>
+        <button id="lira-toggle" class="arpa" type="button" aria-pressed="true" title="Sonido de arpa al pasar el mouse por los dioses">
+          <svg class="arpa-lira" viewBox="0 0 32 32" aria-hidden="true">
+            <path class="arpa-marco" d="M9.5 27C4.5 21 5 11 8 6.5c.8-1.2 2.4-1.6 3 .2M22.5 27c5-6 4.5-16 1.5-20.5-.8-1.2-2.4-1.6-3 .2M7.5 9.5h17M9 27h14"/>
+            <path class="arpa-cuerda" d="M12.5 9.5V27"/><path class="arpa-cuerda" d="M16 9.5V27"/><path class="arpa-cuerda" d="M19.5 9.5V27"/>
+          </svg>
+          <span class="arpa-texto">ΑΡΠΑ</span>
+          <span class="arpa-estado">activada</span>
+        </button>
+      </div>
       <div id="panteon-grupos"></div>
     </div>
     <div class="panteon-historia" hidden>

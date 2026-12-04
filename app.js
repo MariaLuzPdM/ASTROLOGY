@@ -42,26 +42,6 @@ const GODS = {
   Pluto: { dios: 'Hades', gr: 'ᾍδης', img: 'hades.jpg', pos: '42% 50%', desc: 'Rey del inframundo, de mirada sombría y bidente en mano. Cerbero guarda sus puertas.', art: 'Caravaggio · Júpiter, Neptuno y Plutón' },
 };
 
-document.getElementById('gods').innerHTML = PLANETS.map(p => {
-  const g = GODS[p.id];
-  return `<figure class="god">
-    <div class="arch"><img-auto-parallax src="img/${g.img}" alt="${g.dios} — ${g.art}" object-position="${g.pos}" model="fastdepth" trigger="hover gyro" smoothing="250"></img-auto-parallax>
-      <!-- Sobrepantalla con el efecto del card de Uiverse.io (Smit-Prajapati, MIT) -->
-      <div class="ov" aria-hidden="true">
-        <div class="ov-border"></div>
-        <div class="ov-content">
-          <div class="ov-logo"><span class="ov-name"><span class="ov-ini">${g.dios[0]}</span>${g.dios.slice(1)}</span><span class="ov-trail"></span></div>
-          <span class="ov-sub">${g.gr}</span>
-        </div>
-        <span class="ov-bottom">${p.g} ${p.n}</span>
-      </div>
-    </div>
-    <div class="plinth"><div class="name">${g.dios}</div><div class="gr">${g.gr}</div></div>
-    <div class="planet-tag">${p.g} ${p.n}</div>
-    <p class="desc">${g.desc}</p>
-    <div class="art">${g.art}</div>
-  </figure>`;
-}).join('');
 
 const ASPECTS = [
   { a: 0, n: 'Conjunción', g: '☌', orb: 8, t: 'neu', d: 'energías fusionadas' },
@@ -79,11 +59,25 @@ const fmtDeg = lon => {
 };
 
 // ===== Pestañas =====
-document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
-  document.querySelectorAll('.tab, .panel').forEach(e => e.classList.remove('active'));
-  t.classList.add('active');
+// La portada muestra solo el título; cada sección se abre en una pantalla propia
+const seccion = document.getElementById('seccion');
+let tabAbierta = null;
+document.querySelectorAll('.hero .tab').forEach(t => t.addEventListener('click', () => {
+  if (t.dataset.tab === 'historia') return; // el Panteón tiene su propia pantalla
+  document.querySelectorAll('.panel').forEach(e => e.classList.remove('active'));
   document.getElementById(t.dataset.tab).classList.add('active');
+  seccion.hidden = false; seccion.scrollTop = 0; tabAbierta = t;
+  document.body.style.overflow = 'hidden';
+  document.getElementById('seccion-cerrar').focus();
 }));
+function cerrarSeccion() {
+  seccion.hidden = true; document.body.style.overflow = '';
+  tabAbierta?.focus(); tabAbierta = null;
+}
+document.getElementById('seccion-cerrar').addEventListener('click', cerrarSeccion);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !seccion.hidden && document.getElementById('arcano-vista').hidden) cerrarSeccion();
+});
 
 // ===== Búsqueda de ciudad (Open-Meteo, sin API key) =====
 const form = document.getElementById('natal-form');
@@ -376,36 +370,62 @@ const GRUPOS = [
   { id: 'semidioses', gr: 'ΗΡΩΕΣ', nombre: 'Héroes y semidioses' },
   { id: 'mortales', gr: 'ΘΝΗΤΟΙ', nombre: 'Mortales y criaturas' },
 ];
+// Los diez dioses que dan nombre a los planetas llevan su astro y la descripción de su carta
+const ASTRO_DE = {};
+PLANETS.forEach(p => {
+  const h = HISTORIAS.find(x => x.nombre === GODS[p.id].dios);
+  if (h) ASTRO_DE[h.id] = { p, g: GODS[p.id] };
+});
+// Carta de cada personaje: pintura en arco con la sobrepantalla del nombre (Uiverse.io, Smit-Prajapati, MIT),
+// pedestal con su nombre en griego, su astro, una frase y la obra
+const cartaDios = h => {
+  const astro = ASTRO_DE[h.id];
+  return `<button class="panteon-item god" data-id="${h.id}">
+    <span class="arch">${h.img ? `<img src="img/${h.img}" alt="" style="object-position:${h.pos || '50% 30%'}" loading="lazy">` : ''}
+      <span class="ov" aria-hidden="true">
+        <span class="ov-border"></span>
+        <span class="ov-content">
+          <span class="ov-logo"><span class="ov-name"><span class="ov-ini">${h.nombre[0]}</span>${h.nombre.slice(1)}</span><span class="ov-trail"></span></span>
+          <span class="ov-sub">${h.gr}</span>
+        </span>
+        <span class="ov-bottom">${astro ? astro.p.g + ' ' + astro.p.n : 'Leer su historia'}</span>
+      </span>
+    </span>
+    <span class="plinth"><span class="name">${h.nombre}</span><span class="gr">${h.gr}</span></span>
+    ${astro ? `<span class="planet-tag">${astro.p.g} ${astro.p.n}</span>` : ''}
+    <span class="desc">${astro ? astro.g.desc : h.titulo}</span>
+    ${h.obra ? `<span class="art">${h.obra}</span>` : ''}
+  </button>`;
+};
 document.getElementById('panteon-grupos').innerHTML = GRUPOS.map(g => {
   const miembros = HISTORIAS.filter(h => h.grupo === g.id);
   if (!miembros.length && !g.pronto) return '';
   return `<section class="panteon-grupo">
     <h3><span class="greek">${g.gr}</span>${g.nombre}</h3>
-    ${miembros.length ? `<div class="panteon-grid">${miembros.map(h => `
-      <button class="panteon-item" data-id="${h.id}">
-        ${histArt(h, 'panteon-retrato')}
-        <b>${h.nombre}</b><small>${h.titulo}</small>
-      </button>`).join('')}</div>` : `<p class="hist-soon">${g.pronto}</p>`}
+    ${miembros.length ? `<div class="gods panteon-grid">${miembros.map(cartaDios).join('')}</div>` : `<p class="hist-soon">${g.pronto}</p>`}
   </section>`;
 }).join('');
 
-function abrirPanteon(id) {
+// Al volver de una historia, la galería se queda donde estaba (no salta al principio)
+let posGaleria = 0;
+function abrirPanteon(id, volver) {
   panteon.hidden = false;
+  requestAnimationFrame(medirNombres);
   document.body.style.overflow = 'hidden';
   if (id) { showHistoria(id); return; }
   panteonHistoria.hidden = true;
   panteonGaleria.hidden = false;
-  panteon.scrollTop = 0;
+  panteon.scrollTop = volver ? posGaleria : 0;
 }
 function cerrarPanteon() {
   panteon.hidden = true;
   document.body.style.overflow = '';
 }
 panteon.querySelector('.panteon-cerrar').addEventListener('click', cerrarPanteon);
-panteon.querySelector('.panteon-volver').addEventListener('click', () => abrirPanteon());
+panteon.querySelector('.panteon-volver').addEventListener('click', () => abrirPanteon(null, true));
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape' || panteon.hidden) return;
-  if (!panteonHistoria.hidden) abrirPanteon(); else cerrarPanteon();
+  if (!panteonHistoria.hidden) abrirPanteon(null, true); else cerrarPanteon();
 });
 document.getElementById('panteon-grupos').addEventListener('click', e => {
   const b = e.target.closest('.panteon-item');
@@ -421,14 +441,15 @@ const histTexto = h => h.historia.length
 // Cada historia se abre con su pintura completa en grande, como portada, y el texto debajo.
 function showHistoria(id) {
   const h = HISTORIAS.find(x => x.id === id);
+  if (!panteonGaleria.hidden) posGaleria = panteon.scrollTop;
   panteonGaleria.hidden = true;
   panteonHistoria.hidden = false;
   panteon.scrollTop = 0;
   histView.innerHTML = `
-    <div class="hist-portada" style="background-image:url('img/${h.fondo || h.img}');background-position:${h.fondo ? 'center 30%' : (h.posPortada || h.pos || 'center 30%')}">
+    <div class="hist-portada" style="background-image:url('img/${h.portada || h.fondo || h.img}');background-position:${h.posPortada || (h.portada || h.fondo ? 'center 30%' : h.pos) || 'center 30%'}">
       <div class="hist-portada-tit"><p class="greek">${h.gr}</p><h3>${h.nombre}</h3><p class="hist-title">${h.titulo}</p></div>
     </div>
-    ${h.obra ? `<figcaption>${h.obra}</figcaption>` : ''}
+    ${(h.obraPortada || h.obra) ? `<figcaption>${h.obraPortada || h.obra}</figcaption>` : ''}
     <div class="hist-text">${histTexto(h)}</div>`;
 }
 
@@ -624,7 +645,7 @@ function medirNombres() {
 }
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(medirNombres);
 
-// ===== Sonido de arpa al pasar el mouse por las pinturas de los dioses =====
+// ===== Sonido de arpa al pasar el mouse por las pinturas del Panteón =====
 // Se genera en el navegador (Web Audio), sin archivos. Cada dios es una nota del modo dórico griego.
 (() => {
   const DORICO = [293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25, 587.33, 659.25, 698.46]; // Re dórico
@@ -633,7 +654,7 @@ function medirNombres() {
   try { activa = localStorage.getItem('lira') !== 'off'; } catch {}
   const boton = document.getElementById('lira-toggle');
   const pintar = () => {
-    boton.querySelector('.moneda-estado').textContent = activa ? 'activada' : 'silenciada';
+    boton.querySelector('.arpa-estado').textContent = activa ? 'activada' : 'en silencio';
     boton.setAttribute('aria-pressed', activa);
     boton.setAttribute('aria-label', activa ? 'Sonido de arpa activado' : 'Sonido de arpa silenciado');
   };
@@ -702,6 +723,7 @@ function medirNombres() {
 
   document.querySelectorAll('.god .arch').forEach((arch, i) => {
     arch.addEventListener('mouseenter', () => pulsar(DORICO[i % DORICO.length]));
+    arch.closest('.panteon-item')?.addEventListener('focus', () => pulsar(DORICO[i % DORICO.length]));
   });
 })();
 

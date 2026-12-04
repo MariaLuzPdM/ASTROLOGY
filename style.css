@@ -174,8 +174,7 @@ tr.hl { background: rgba(194, 96, 58, .3); }
 .aspects .ten { border-left: 4px solid var(--reborde2); }
 .aspects .neu { border-left: 4px solid var(--reborde); }
 
-/* Galería de los dioses: todas las obras con el mismo marco de arco */
-.olimpo { max-width: 1200px; margin: 0 auto; padding: 40px 16px 32px; }
+/* Cartas de los dioses (en el Panteón): todas las obras con el mismo marco de arco */
 .olimpo-sub { text-align: center; font-style: italic; color: var(--marmol-sombra); margin: -12px 0 28px; font-size: 1.2rem; }
 .gods { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 26px 20px; }
 .god { margin: 0; text-align: center; cursor: default; }
@@ -184,12 +183,12 @@ tr.hl { background: rgba(194, 96, 58, .3); }
   border: 5px solid var(--reborde); box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 6px var(--reborde2), 0 14px 30px rgba(0,0,0,.6);
   background: var(--negro2);
 }
-.god img-auto-parallax {
+.god .arch img {
   width: 100%; height: 100%; object-fit: cover; display: block;
   filter: sepia(.25) saturate(.9) contrast(1.05);
-  transition: filter .6s;
+  transition: filter .6s, transform 1.4s ease;
 }
-.god:hover img-auto-parallax { filter: none; }
+.god:hover .arch img, .god:focus-visible .arch img { filter: none; transform: scale(1.05); }
 .god .plinth { background: var(--terracota); color: var(--marmol); border: 3px solid var(--ciruela); outline: 2px solid var(--reborde); margin-top: 10px; padding: 8px 6px 6px; }
 .god .name { font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; }
 .god .gr { font-size: .95rem; opacity: .85; }
@@ -458,50 +457,6 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 }
 
 
-/* From Uiverse.io by barisdogansutcu - https://uiverse.io/barisdogansutcu/average-chipmunk-44
-   MIT License, Copyright (c) barisdogansutcu (Barış Doğan Sütçü)
-   Adaptado: botón del arpa con forma de moneda griega (dracma) y los colores de la web. */
-.moneda {
-  --moneda: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M51 2C77 1 99 21 98 49c0 30-20 49-48 49C21 98 2 79 2 50 2 22 23 3 51 2Z'/%3E%3C/svg%3E");
-  display: block; margin: -10px auto 30px;
-  border: none; position: relative; width: 112px; height: 112px; padding: 0; z-index: 2; cursor: pointer;
-  -webkit-mask: var(--moneda) no-repeat 50% 50%; mask: var(--moneda) no-repeat 50% 50%;
-  -webkit-mask-size: 100%; mask-size: 100%;
-  background: radial-gradient(circle at 35% 30%, #f1d58a 0%, var(--oro) 45%, #9c7330 100%);
-}
-/* Resplandor que sube desde abajo */
-.moneda::after {
-  content: ''; position: absolute; left: 0; right: 0; bottom: 0;
-  box-shadow: 0 0 0 0 var(--oro); transition: all 2s ease;
-}
-.moneda:hover::after { box-shadow: 0 -13px 56px 12px rgba(242, 213, 138, .65); }
-/* Relleno oscuro que se abre desde el centro */
-.moneda::before {
-  content: ''; position: absolute; width: 0; height: 100%; left: 50%; top: 50%;
-  transform: translate(-50%, -50%); background: var(--negro); transition: all 1s ease;
-}
-.moneda:hover::before { width: 100%; }
-/* Anillo de puntos del borde, como en las monedas acuñadas */
-.moneda-anillo {
-  position: absolute; inset: 9px; border-radius: 50%; border: 2px dotted rgba(23, 17, 13, .55);
-  z-index: 1; transition: border-color 2s ease;
-}
-.moneda:hover .moneda-anillo { border-color: rgba(212, 169, 79, .7); }
-.moneda-texto {
-  position: absolute; width: 100%; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1;
-  display: flex; flex-direction: column; align-items: center; line-height: 1.1;
-  font-family: 'Cinzel', serif; font-weight: 700; font-size: 15px; letter-spacing: 3px; text-align: center;
-  color: var(--negro); transition: all 2s ease;
-}
-.moneda-buho { width: 26px; height: 26px; margin-bottom: 2px; }
-.moneda-estado { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 600; font-size: 13px; letter-spacing: 1px; margin-top: 2px; }
-.moneda:hover .moneda-texto { color: var(--oro); }
-.moneda:focus-visible { outline: none; }
-.moneda:focus-visible .moneda-anillo { border-style: solid; border-color: var(--reborde2); }
-/* Silenciada: moneda de bronce gastado */
-.moneda[aria-pressed="false"] { background: radial-gradient(circle at 35% 30%, #b9a27a 0%, #8a7350 50%, #5c4a30 100%); }
-.moneda[aria-pressed="false"] .moneda-texto { color: rgba(23, 17, 13, .75); }
-.moneda[aria-pressed="false"]:hover .moneda-texto { color: var(--muted); }
 
 /* Reparto automático: sin barra de desplazamiento visible */
 .reparto-scroll { overflow-y: hidden; scrollbar-width: none; }
@@ -561,27 +516,10 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 .panteon-grupo h3 { font-size: 1.5rem; margin-bottom: 22px; }
 .panteon-grupo h3 .greek { display: block; font-size: .8rem; margin-bottom: 4px; }
 .panteon-grupo h3::after { content: ''; display: block; width: 120px; height: 2px; margin: 12px auto 0; background: linear-gradient(90deg, transparent, var(--reborde), transparent); }
-.panteon-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 20px; }
-.panteon-item {
-  background: none; border: 0; padding: 0; cursor: pointer; color: var(--marmol); font-family: 'Cinzel', serif;
-  display: flex; flex-direction: column; align-items: center; gap: 4px; transition: transform .35s ease;
-}
-.panteon-retrato {
-  display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; margin-bottom: 10px;
-  border-radius: 999px 999px 0 0; border: 4px solid var(--reborde);
-  box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 5px var(--reborde2), 0 12px 26px rgba(0,0,0,.5);
-  filter: sepia(.25) brightness(.9); transition: filter .35s, box-shadow .35s;
-}
-.panteon-retrato.hist-empty { font-size: 3.4rem; }
-.panteon-item b { font-size: 1.05rem; color: var(--oro); }
-.panteon-item small { font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1rem; color: var(--marmol-sombra); }
-.panteon-item:hover, .panteon-item:focus-visible { transform: translateY(-6px); outline: none; }
-.panteon-item:hover .panteon-retrato, .panteon-item:focus-visible .panteon-retrato {
-  filter: none; box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 5px var(--reborde2), 0 0 30px rgba(220, 170, 181, .55);
-}
 .panteon-abrir-wrap { text-align: center; margin-top: 8px; }
 @media (max-width: 600px) {
   .panteon-grid { grid-template-columns: repeat(2, 1fr); gap: 22px 14px; }
+  .god .desc { font-size: .9rem; }
   .panteon-btn { top: calc(var(--marco) + 10px); padding: 6px 12px; font-size: .85rem; }
 }
 
@@ -662,3 +600,74 @@ footer { text-align: center; color: var(--muted); font-size: .95rem; padding: 24
 .panteon-buscar input::-webkit-search-cancel-button { filter: invert(.8); }
 .panteon-nada { text-align: center; }
 @media (max-width: 600px) { .panteon-buscar, .panteon-buscar:focus-within { width: 100%; max-width: 320px; } }
+
+/* Cartas del Panteón: el diseño de los dioses del Olimpo, ahora como botones que abren cada historia */
+.panteon-item.god {
+  display: block; width: 100%; padding: 0; background: none; border: 0; cursor: pointer;
+  font: inherit; color: var(--marmol); text-align: center; transition: transform .35s ease;
+}
+.panteon-item.god > span, .panteon-item.god .arch { display: block; }
+.panteon-item.god:hover, .panteon-item.god:focus-visible { transform: translateY(-6px); outline: none; }
+.panteon-item.god:focus-visible .arch { box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 6px var(--oro), 0 14px 30px rgba(0,0,0,.6); }
+/* Con el teclado se ve lo mismo que al pasar el mouse */
+.god:focus-visible .ov { opacity: 1; }
+.god:focus-visible .ov-logo { width: var(--w, 120px); }
+.god:focus-visible .ov-border { inset: 12px; opacity: 1; transform: rotate(0); }
+.god:focus-visible .ov-bottom { letter-spacing: 3px; opacity: 1; }
+.god:focus-visible .ov-sub { opacity: 1; letter-spacing: 6px; }
+/* En un botón todo es «span»: estas piezas necesitan comportarse como bloques */
+.god .ov-border, .god .ov-content, .god .ov-logo, .god .ov-trail, .god .ov-name, .god .ov-sub, .god .ov-bottom,
+.god .plinth .name, .god .plinth .gr { display: block; }
+/* Cada carta empieza arriba, aunque su texto sea más largo o más corto que el de sus vecinas */
+.panteon-item.god { align-self: start; }
+.god .art { font-size: .85rem; }
+
+/* Buscador y arpa, juntos bajo el título del Panteón */
+.panteon-herramientas { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; margin: -16px auto 44px; }
+.panteon-herramientas .panteon-buscar { margin: 0; }
+
+/* Arpa: píldora fina con una lira griega; sus cuerdas vibran al pasar el mouse */
+.arpa {
+  display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 18px 0 14px; cursor: pointer;
+  background: rgba(44, 33, 50, .55); border: 1px solid rgba(220, 170, 181, .55); border-radius: 999px;
+  color: var(--reborde); backdrop-filter: blur(3px); transition: border-color .25s, background .25s, opacity .25s;
+}
+.arpa:hover { border-color: var(--reborde); background: rgba(44, 33, 50, .8); }
+.arpa:focus-visible { outline: 2px solid var(--oro); outline-offset: 3px; }
+.arpa-lira { width: 22px; height: 22px; fill: none; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.arpa-marco { stroke: var(--oro); stroke-width: 1.6; }
+.arpa-cuerda { stroke: var(--reborde); stroke-width: 1; transform-box: fill-box; transform-origin: center; }
+.arpa:hover .arpa-cuerda { animation: cuerda .5s ease-in-out 3; }
+.arpa:hover .arpa-cuerda:nth-of-type(2) { animation-delay: .08s; }
+.arpa:hover .arpa-cuerda:nth-of-type(3) { animation-delay: .16s; }
+@keyframes cuerda { 25% { transform: translateX(-.6px); } 75% { transform: translateX(.6px); } }
+.arpa-texto { font-family: 'Cinzel', serif; font-size: .78rem; letter-spacing: .3em; }
+.arpa-estado {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1rem; color: var(--muted);
+  padding-left: 10px; border-left: 1px solid rgba(220, 170, 181, .35);
+}
+/* En silencio: la lira se apaga y una línea fina cruza las cuerdas */
+.arpa[aria-pressed="false"] { opacity: .7; }
+.arpa[aria-pressed="false"] .arpa-marco { stroke: var(--muted); }
+.arpa[aria-pressed="false"] .arpa-cuerda { stroke-dasharray: 2 2.5; animation: none; }
+@media (prefers-reduced-motion: reduce) { .arpa:hover .arpa-cuerda { animation: none; } }
+
+/* Portada: solo el título y las secciones, centrados en la pantalla */
+/* En pantallas anchas la portada entra entera, sin scroll */
+@media (min-width: 801px) {
+  body { display: flex; flex-direction: column; height: 100vh; box-sizing: border-box; overflow: hidden; }
+  body > .hero { flex: 1; min-height: 0; width: 100%; box-sizing: border-box; padding-block: 20px; grid-template-columns: minmax(220px, min(440px, 52vh)) 1fr; }
+  body > footer { padding: 12px 16px; }
+  body > footer .derechos, body > footer .creado { margin-top: 4px; }
+}
+main.seccion { max-width: none; margin: 0; padding: 80px 16px 60px; }
+.seccion .panel { max-width: 1100px; margin: 0 auto; }
+.derechos { margin: 12px 0 0; font-size: .85rem; letter-spacing: .04em; opacity: .75; }
+.creado { margin: 8px 0 0; font-family: 'Cinzel', serif; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--oro); }
+
+/* Pintura de la portada: sin marco, en arco suave que se difumina en el fondo */
+.tondo .frame {
+  border: 0; box-shadow: none; overflow: visible;
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+          mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+}
