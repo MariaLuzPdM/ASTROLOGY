@@ -671,3 +671,196 @@ main.seccion { max-width: none; margin: 0; padding: 80px 16px 60px; }
   -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
           mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
 }
+
+/* ===== Compatibilidad: el encuentro de dos cielos ===== */
+.encuentro-gr { text-align: center; margin-bottom: 0; }
+.encuentro { display: grid; grid-template-columns: minmax(0, 520px); justify-content: center; gap: 48px; align-items: start; }
+.encuentro:has(.encuentro-lectura:not([hidden])) { grid-template-columns: minmax(300px, 480px) minmax(0, 1fr); }
+@media (max-width: 900px) { .encuentro, .encuentro:has(.encuentro-lectura:not([hidden])) { grid-template-columns: minmax(0, 480px); } }
+@media (min-width: 901px) { .rueda-wrap { position: sticky; top: 0; } }
+.rs-glifo, .rc-glifo, .ed-signo { font-family: "Segoe UI Symbol", "Noto Sans Symbols", "DejaVu Sans", serif; }
+.rueda {
+  position: relative; aspect-ratio: 1; isolation: isolate;
+  background: radial-gradient(circle, rgba(47, 37, 52, .55) 0 27%, transparent 28%);
+}
+/* Eros y Psique, difuminados detrás del círculo */
+.rueda::before {
+  content: ""; position: absolute; inset: 6%; z-index: -1; border-radius: 50%;
+  background: url("img/portada/psique.jpg") center 25% / cover; opacity: .32; filter: sepia(.3);
+  -webkit-mask-image: radial-gradient(circle, #000 35%, transparent 70%); mask-image: radial-gradient(circle, #000 35%, transparent 70%);
+}
+.rueda-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rueda-borde { fill: none; stroke: var(--reborde); stroke-width: 1.2; opacity: .7; }
+.rueda-borde.fino { stroke-width: .7; opacity: .45; }
+#rueda-radios line { stroke: var(--reborde); stroke-width: .6; opacity: .35; }
+.rueda-linea { stroke: var(--oro); stroke-width: 1.6; stroke-linecap: round; opacity: 0; transition: opacity .8s ease; }
+.rueda-linea.visible { opacity: 1; }
+.rueda-linea.armonia { stroke: #9fd0b4; }
+.rueda-linea.tension { stroke: var(--terracota-claro); stroke-dasharray: 6 5; }
+.rueda-linea.polaridad { stroke: var(--lavanda-texto); }
+.rueda-signo {
+  position: absolute; transform: translate(-50%, -50%); width: 15%; aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-content: center; padding: 0; cursor: pointer;
+  background: rgba(44, 33, 50, .7); border: 1px solid rgba(220, 170, 181, .45); color: var(--marmol);
+  transition: background .3s, border-color .3s, box-shadow .3s, transform .3s;
+}
+.rueda-signo:hover, .rueda-signo:focus-visible { border-color: var(--reborde); transform: translate(-50%, -50%) scale(1.08); outline: none; }
+.rueda-signo:focus-visible { box-shadow: 0 0 0 2px var(--oro); }
+.rs-glifo { font-size: clamp(1.1rem, 3.2vw, 1.6rem); line-height: 1; color: var(--el); }
+.rs-nombre { font-family: 'Cinzel', serif; font-size: clamp(.5rem, 1.1vw, .62rem); letter-spacing: .04em; margin-top: 3px; }
+.rueda-signo.uno { background: var(--reborde); border-color: var(--marmol); box-shadow: 0 0 22px rgba(220, 170, 181, .6); }
+.rueda-signo.dos { background: var(--reborde2); border-color: var(--marmol); box-shadow: 0 0 22px rgba(169, 155, 214, .6); }
+.rueda-signo.uno .rs-glifo, .rueda-signo.dos .rs-glifo, .rueda-signo.uno .rs-nombre, .rueda-signo.dos .rs-nombre { color: var(--ciruela); }
+.rueda-signo.uno.dos { background: linear-gradient(135deg, var(--reborde) 50%, var(--reborde2) 50%); }
+.rueda-centro {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 46%;
+  display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; text-align: center; pointer-events: none;
+}
+.rc-glifo { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1; text-shadow: 0 2px 10px rgba(0,0,0,.6); }
+.rc-glifo.uno { color: var(--reborde); }
+.rc-glifo.dos { color: var(--reborde2); }
+.rc-asp { flex-basis: 100%; order: 3; font-family: 'Cinzel', serif; font-size: .78rem; letter-spacing: .2em; color: var(--oro); }
+.rueda-guia { text-align: center; font-style: italic; color: var(--marmol-sombra); margin: 12px 0 0; min-height: 1.5em; }
+
+.encuentro-lectura { max-width: 640px; }
+.encuentro-lectura.aparecer { animation: fade .8s ease; }
+.encuentro-dioses { display: flex; align-items: center; justify-content: center; gap: 18px; }
+.encuentro-dios { background: none; border: 0; padding: 0; cursor: pointer; color: var(--marmol); font: inherit; text-align: center; width: 150px; }
+.encuentro-dios > span { display: block; }
+.ed-arco { aspect-ratio: 3 / 4; border-radius: 75px 75px 0 0; overflow: hidden; border: 3px solid var(--reborde); box-shadow: 0 0 0 3px var(--ciruela), 0 0 0 4px var(--reborde2), 0 12px 30px rgba(0,0,0,.5); transition: transform .35s; }
+.encuentro-dios.dos .ed-arco { border-color: var(--reborde2); }
+.ed-arco img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.2); transition: filter .5s, transform 1.2s; }
+.encuentro-dios:hover .ed-arco, .encuentro-dios:focus-visible .ed-arco { transform: translateY(-4px); }
+.encuentro-dios:hover img { filter: none; transform: scale(1.05); }
+.ed-signo { margin-top: 10px; font-family: 'Cinzel', serif; font-size: .78rem; letter-spacing: .1em; color: var(--marmol-sombra); }
+.ed-nombre { font-family: 'Cinzel Decorative', serif; font-size: 1.2rem; color: var(--oro); }
+.ed-gr { font-style: italic; color: var(--lavanda-texto); }
+.ed-y { font-size: 2rem; color: var(--terracota-claro); }
+.encuentro-titulo { font-family: 'Cinzel', serif; text-align: center; color: var(--oro); font-size: 1.5rem; margin: 24px 0 8px; }
+.encuentro-aspecto { text-align: center; font-style: italic; line-height: 1.6; margin: 0 0 28px; }
+.encuentro-aspecto span { display: block; font-family: 'Cinzel', serif; font-style: normal; letter-spacing: .3em; color: var(--terracota-claro); font-size: .85rem; margin-bottom: 4px; }
+.encuentro-bloque h4 { font-family: 'Cinzel', serif; color: var(--reborde); font-weight: 400; letter-spacing: .06em; margin: 0 0 14px; text-align: center; }
+.lst { display: grid; gap: 14px; }
+.lst-item { border-left: 2px solid var(--reborde); padding: 2px 0 2px 16px; }
+.lst-item b { font-family: 'Cinzel', serif; font-size: .85rem; letter-spacing: .2em; text-transform: uppercase; }
+.lst-item p { margin: 4px 0 0; line-height: 1.65; }
+.lst-item.luz { border-color: var(--oro); }
+.lst-item.luz b { color: var(--oro); }
+.lst-item.sombra { border-color: var(--reborde2); }
+.lst-item.sombra b { color: var(--lavanda-texto); }
+.lst-item.trabajo { border-color: var(--terracota-claro); }
+.lst-item.trabajo b { color: var(--terracota-claro); }
+.encuentro-ritmo { line-height: 1.65; margin: 24px 0; }
+.encuentro-ritmo b { color: var(--oro); font-weight: 400; font-family: 'Cinzel', serif; font-size: .9rem; letter-spacing: .1em; }
+.encuentro-pregunta {
+  text-align: center; font-style: italic; font-size: 1.5rem; color: var(--marmol);
+  margin: 32px 0 20px; padding: 20px 0; border-top: 1px solid rgba(220,170,181,.3); border-bottom: 1px solid rgba(220,170,181,.3);
+}
+.encuentro-nota { text-align: center; font-size: .95rem; color: var(--muted); font-style: italic; }
+@media (prefers-reduced-motion: reduce) { .rueda-linea { transition: none; } .encuentro-lectura.aparecer { animation: none; } }
+/* Glifos dorados y nombres en griego; el español aparece al pasar el mouse */
+.rueda-signo .rs-glifo { color: var(--oro); text-shadow: 0 0 8px rgba(232, 196, 106, .35); }
+.rs-nombre { display: grid; }
+.rs-gr, .rs-es { grid-area: 1 / 1; transition: opacity .3s; }
+.rs-gr { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(.62rem, 1.3vw, .78rem); letter-spacing: .02em; color: var(--lavanda-texto); }
+.rs-es { opacity: 0; }
+.rueda-signo:hover .rs-gr, .rueda-signo:focus-visible .rs-gr, .rueda-signo.uno .rs-gr, .rueda-signo.dos .rs-gr { opacity: 0; }
+.rueda-signo:hover .rs-es, .rueda-signo:focus-visible .rs-es, .rueda-signo.uno .rs-es, .rueda-signo.dos .rs-es { opacity: 1; }
+.rc-glifo.uno, .rc-glifo.dos { color: var(--oro); }
+
+/* Rueda en oro fino: líneas sutiles, signos elegidos con un aro dorado en lugar de relleno */
+.rueda-borde, #rueda-radios line { stroke: var(--oro); }
+.rueda-borde { stroke-width: .8; opacity: .55; }
+.rueda-borde.fino { stroke-width: .5; opacity: .35; }
+#rueda-radios line { stroke-width: .4; opacity: .25; }
+.rueda-signo { background: rgba(44, 33, 50, .55); border: 1px solid rgba(232, 196, 106, .35); }
+.rueda-signo:hover, .rueda-signo:focus-visible { border-color: var(--oro); }
+.rueda-signo.uno, .rueda-signo.dos, .rueda-signo.uno.dos {
+  background: rgba(44, 33, 50, .8); border-color: var(--oro);
+  box-shadow: 0 0 0 3px rgba(232, 196, 106, .15), 0 0 18px rgba(255, 170, 60, .45);
+}
+.rueda-signo.uno .rs-glifo, .rueda-signo.dos .rs-glifo { color: #ffd98a; }
+.rueda-signo.uno .rs-nombre, .rueda-signo.dos .rs-nombre { color: var(--oro); }
+.rs-nombre { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(.72rem, 1.5vw, .92rem); letter-spacing: .02em; color: var(--lavanda-texto); margin-top: 2px; }
+.rc-glifo.uno, .rc-glifo.dos { color: #ffd98a; }
+
+/* El anillo de nombres: gira despacio y cada nombre arde un instante, como la inscripción del Anillo */
+.anillo { animation: anillo-giro 120s linear infinite; transform-origin: 0 0; }
+.anillo-nombre {
+  font-family: "Cinzel", serif; font-size: 8px; letter-spacing: 1px; text-transform: uppercase;
+  fill: #e8c46a; opacity: .22; animation: anillo-arde 12s ease-in-out infinite;
+}
+.anillo-nombre.activo { animation: none; opacity: 1; fill: #ffe7a3; filter: drop-shadow(0 0 3px #ff9a2e) drop-shadow(0 0 7px rgba(255, 120, 30, .8)); }
+@keyframes anillo-giro { to { transform: rotate(360deg); } }
+@keyframes anillo-arde {
+  0%, 14%, 100% { opacity: .22; filter: none; fill: #e8c46a; }
+  5% { opacity: 1; fill: #ffe7a3; filter: drop-shadow(0 0 3px #ff9a2e) drop-shadow(0 0 7px rgba(255, 120, 30, .8)); }
+}
+@media (prefers-reduced-motion: reduce) { .anillo, .anillo-nombre { animation: none; } .anillo-nombre { opacity: .6; } }
+
+/* Ajuste de la rueda: los signos caben en su banda y el anillo queda quieto, alineado con cada signo;
+   la luz es la que recorre los nombres, como la inscripción del Anillo */
+.rueda-signo { width: 12.5%; }
+.rs-glifo { font-size: clamp(1rem, 2.8vw, 1.45rem); }
+.rs-nombre { font-size: clamp(.66rem, 1.35vw, .84rem); }
+.anillo { animation: none; }
+.anillo-nombre {
+  font-family: 'Great Vibes', cursive; font-size: 17px; letter-spacing: .3px; text-transform: none;
+  fill: #c9a24e; opacity: .45; stroke: rgba(60, 35, 10, .6); stroke-width: .25px; paint-order: stroke;
+}
+.anillo-nombre.activo { opacity: 1; fill: #ffe39a; }
+@keyframes anillo-arde {
+  0%, 14%, 100% { opacity: .45; filter: none; fill: #c9a24e; }
+  5% { opacity: 1; fill: #ffe39a; filter: drop-shadow(0 0 2px #ffb347) drop-shadow(0 0 6px rgba(255, 120, 30, .85)); }
+}
+
+/* Anillo siempre encendido; una chispa recorre las letras una a una, con entrada y salida suaves */
+.anillo-nombre, .anillo-nombre.activo { animation: none; opacity: 1; filter: none; fill: #e3b85a; }
+.anillo-nombre tspan { animation: anillo-chispa var(--ciclo, 12s) ease-in-out infinite; }
+.anillo-nombre.activo tspan { animation: none; fill: #fff1c4; }
+@keyframes anillo-chispa {
+  0%, 3.5%, 100% { fill: #e3b85a; }
+  1.2% { fill: #fff6d6; }
+}
+@media (prefers-reduced-motion: reduce) { .anillo-nombre tspan { animation: none; } }
+/* Rueda de luz: las letras se encienden poco a poco al paso de la ola y se apagan despacio detrás de ella */
+.anillo-nombre, .anillo-nombre.activo { fill: #7a5c2e; }
+.anillo-nombre tspan { animation-name: anillo-ola; animation-timing-function: linear; }
+@keyframes anillo-ola {
+  0% { fill: #7a5c2e; }
+  7% { fill: #fff3cc; }
+  14% { fill: #f0c460; }
+  32%, 100% { fill: #7a5c2e; }
+}
+.anillo-nombre.activo tspan { animation: none; fill: #fff1c4; }
+/* La rueda de luz la mueve app.js letra por letra */
+.anillo-nombre tspan { animation: none; }
+.anillo-nombre.activo tspan { fill: #fff1c4 !important; }
+
+/* Botones de cerrar y volver: píldora fina como la del arpa, con una medialuna dorada */
+.panteon-btn {
+  display: inline-flex; align-items: center; gap: 10px; height: 38px; padding: 0 18px 0 14px;
+  background: rgba(44, 33, 50, .7); border: 1px solid rgba(220, 170, 181, .55); outline: 0; border-radius: 999px;
+  color: var(--reborde); font-family: 'Cinzel', serif; font-size: .78rem; letter-spacing: .3em;
+  backdrop-filter: blur(3px); transition: border-color .25s, background .25s;
+}
+.panteon-btn:hover { background: rgba(44, 33, 50, .9); border-color: var(--reborde); color: var(--reborde); }
+.panteon-btn:focus-visible { outline: 1px solid rgba(232, 196, 106, .45); outline-offset: 3px; }
+.btn-es {
+  font-family: 'Cormorant Garamond', Georgia, serif; font-style: italic; font-size: 1rem; letter-spacing: 0; color: var(--muted);
+}
+.btn-gr + .btn-es { padding-left: 10px; border-left: 1px solid rgba(220, 170, 181, .35); }
+.luna { width: 22px; height: 22px; flex: none; overflow: visible; }
+.luna-media { fill: rgba(232, 196, 106, .12); stroke: var(--oro); stroke-width: 1.5; stroke-linejoin: round; transform-origin: 16px 16px; transition: transform .6s ease; }
+.luna-astro { fill: var(--oro); opacity: .85; }
+.panteon-btn:hover .luna-media { transform: rotate(-18deg); }
+.arcano-cerrar { padding: 0 14px 0 10px; height: 34px; }
+@media (max-width: 600px) { .panteon-btn .btn-gr { display: none; } .btn-gr + .btn-es { padding-left: 0; border-left: 0; } }
+@media (prefers-reduced-motion: reduce) { .luna-media { transition: none; } }
+
+/* Signos en línea fina dorada */
+.signo-svg { width: 1em; height: 1em; display: inline-block; vertical-align: -.12em; fill: none; stroke: currentColor; stroke-width: 1.15; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.rs-glifo { display: block; height: 1em; }
+.rs-glifo .signo-svg { filter: drop-shadow(0 0 3px rgba(232, 196, 106, .35)); }
+.rc-glifo .signo-svg { stroke-width: .9; }
+.ed-signo .signo-svg { width: .95em; height: .95em; margin-right: 2px; }

@@ -66,6 +66,7 @@ document.querySelectorAll('.hero .tab').forEach(t => t.addEventListener('click',
   if (t.dataset.tab === 'historia') return; // el Panteón tiene su propia pantalla
   document.querySelectorAll('.panel').forEach(e => e.classList.remove('active'));
   document.getElementById(t.dataset.tab).classList.add('active');
+  if (t.dataset.tab === 'compat') reiniciarCompat();
   seccion.hidden = false; seccion.scrollTop = 0; tabAbierta = t;
   document.body.style.overflow = 'hidden';
   document.getElementById('seccion-cerrar').focus();
@@ -290,66 +291,204 @@ form.notime.addEventListener('change', () => {
   document.getElementById('reloj').classList.add('hidden');
 });
 
-// ===== Compatibilidad =====
-const sel = { a: null, b: null };
-document.querySelectorAll('.sign-grid').forEach(grid => {
-  grid.innerHTML = SIGNS.map((s, i) => `<button class="sign-btn" data-i="${i}"><span style="color:${EL_COLOR[s.el]}">${s.g}</span>${s.n}</button>`).join('');
-  grid.addEventListener('click', e => {
-    const b = e.target.closest('.sign-btn'); if (!b) return;
-    grid.querySelectorAll('.sign-btn').forEach(x => x.classList.remove('sel'));
-    b.classList.add('sel');
-    sel[grid.dataset.who] = +b.dataset.i;
-    if (sel.a !== null && sel.b !== null) showCompat(SIGNS[sel.a], SIGNS[sel.b], sel.a, sel.b);
-  });
-});
+// ===== Compatibilidad: el encuentro de dos cielos =====
+// Cada signo con su astro regente: el encuentro de dos signos es el encuentro de dos dioses
+const REGENTE = ['Mars', 'Venus', 'Mercury', 'Moon', 'Sun', 'Mercury', 'Venus', 'Pluto', 'Jupiter', 'Saturn', 'Uranus', 'Neptune'];
 
-const EL_PAIR = {
-  'Fuego-Fuego': [90, 'Pura pasión y energía: se encienden mutuamente, aunque pueden competir.'],
-  'Tierra-Tierra': [85, 'Estabilidad y metas compartidas; una relación sólida y confiable.'],
-  'Aire-Aire': [85, 'Conversación infinita y libertad mutua; una conexión mental brillante.'],
-  'Agua-Agua': [88, 'Comprensión emocional profunda, casi telepática.'],
-  'Aire-Fuego': [92, 'El aire aviva el fuego: entusiasmo, ideas y aventuras juntos.'],
-  'Agua-Tierra': [90, 'El agua nutre la tierra: ternura y seguridad que se complementan.'],
-  'Fuego-Tierra': [55, 'Uno quiere correr y el otro construir; requiere paciencia mutua.'],
-  'Agua-Fuego': [50, 'Vapor intenso: mucha química, pero las emociones pueden chocar.'],
-  'Aire-Tierra': [52, 'Ideas vs. practicidad; pueden aprender mucho si se respetan.'],
-  'Agua-Aire': [58, 'Razón y emoción en diálogo; necesitan traducir sus lenguajes.'],
+const ELEMENTOS = {
+  'Fuego-Fuego': { titulo: 'Dos hogueras', luz: 'Se encienden el uno al otro: coraje, entusiasmo y la sensación de que juntos todo es posible.', sombra: 'Dos llamas también compiten por el aire. Puede aparecer la pregunta de quién brilla más, y el vínculo consumirse en su propia intensidad.', trabajo: 'Aprender a dar calor sin quemar, y celebrar el brillo del otro sin sentirlo como una amenaza.' },
+  'Tierra-Tierra': { titulo: 'Dos campos fértiles', luz: 'Construyen algo que dura: confianza, cuidado concreto y un ritmo compartido que da seguridad.', sombra: 'La tierra que no se remueve se endurece. La costumbre puede volverse rutina y la seguridad, miedo al cambio.', trabajo: 'Dejar entrar la sorpresa y recordar que también se cuida un vínculo jugando y soñando.' },
+  'Aire-Aire': { titulo: 'Dos vientos', luz: 'Una conversación que nunca se agota: ideas, humor y la libertad de ser quien uno es.', sombra: 'Se puede hablar de todo menos de lo que duele. El vínculo corre el riesgo de quedarse en la cabeza y no bajar al cuerpo.', trabajo: 'Atreverse a sentir sin explicar, y quedarse cuando la conversación se vuelve emoción.' },
+  'Agua-Agua': { titulo: 'Dos mareas', luz: 'Se comprenden sin palabras: ternura, intuición y una intimidad que parece venir de otra vida.', sombra: 'Dos aguas pueden ahogarse juntas. Se absorben las emociones del otro hasta no saber cuál es la propia.', trabajo: 'Poner orillas: cuidar al otro sin disolverse en él, y nombrar lo que se siente.' },
+  'Aire-Fuego': { titulo: 'El viento aviva la llama', luz: 'El aire da ideas y el fuego las convierte en aventura. Se inspiran, se ríen y se empujan a crecer.', sombra: 'El viento también apaga, y la llama puede impacientarse con tanto pensar. Mucho movimiento y poca raíz.', trabajo: 'Darle al vínculo un lugar donde descansar: un hogar, un ritual, algo que no cambie.' },
+  'Agua-Tierra': { titulo: 'El agua nutre la tierra', luz: 'Uno trae sensibilidad y el otro, cauce. Juntos hacen crecer las cosas: hijos, casas, proyectos, cuidados.', sombra: 'Demasiada agua vuelve la tierra barro; demasiada tierra estanca el agua. Puede aparecer el control o la dependencia.', trabajo: 'Respetar el ritmo del otro: la tierra no siente tan rápido, el agua no puede vivir sin sentir.' },
+  'Fuego-Tierra': { titulo: 'El fuego en la fragua', luz: 'El fuego trae el impulso y la tierra, la forma. Bien encontrados, son el herrero y el metal: crean algo real.', sombra: 'Uno quiere correr y el otro construir. El fuego siente a la tierra como freno; la tierra siente al fuego como amenaza.', trabajo: 'Ver en la diferencia un oficio compartido: la paciencia también es fuerza, y el riesgo también es cuidado.' },
+  'Agua-Fuego': { titulo: 'El vapor', luz: 'Una química intensa: la pasión del fuego y la profundidad del agua se atraen como opuestos verdaderos.', sombra: 'El agua apaga y el fuego evapora. Las heridas de uno pueden sentirse como ataques del otro.', trabajo: 'Bajar la temperatura antes de hablar, y aprender que la emoción del otro no es un juicio.' },
+  'Aire-Tierra': { titulo: 'El viento sobre la piedra', luz: 'El aire abre horizontes y la tierra los hace posibles. Juntos pueden convertir una idea en una obra.', sombra: 'Ideas contra hechos. Uno siente al otro distante; el otro siente al uno pesado.', trabajo: 'Traducirse: el aire puede aterrizar sus sueños, la tierra puede permitirse imaginar.' },
+  'Agua-Aire': { titulo: 'La niebla', luz: 'La emoción y la palabra se buscan. Uno enseña a sentir, el otro a comprender lo que se siente.', sombra: 'El aire analiza lo que el agua necesita que solo se abrace. El agua inunda lo que el aire necesita mirar con distancia.', trabajo: 'Encontrar un idioma común: nombrar sin enfriar, sentir sin desbordar.' },
 };
 
-function showCompat(a, b, ia, ib) {
-  const key = [a.el, b.el].sort().join('-');
-  const [base, elText] = EL_PAIR[key];
-  const dist = Math.min(Math.abs(ia - ib), 12 - Math.abs(ia - ib));
-  const angBonus = { 0: 5, 1: -8, 2: 6, 3: -6, 4: 8, 5: -10, 6: 3 }[dist];
-  const love = Math.max(20, Math.min(99, base + angBonus));
-  const friend = Math.max(20, Math.min(99, base + (a.mod !== b.mod ? 6 : -2) + (dist === 2 || dist === 4 ? 4 : 0)));
-  const work = Math.max(20, Math.min(99, base - 5 + (a.mod === b.mod ? -8 : 8) + (a.el === 'Tierra' || b.el === 'Tierra' ? 6 : 0)));
-  const total = Math.round((love + friend + work) / 3);
+// La distancia entre los signos dibuja un aspecto: la geometría del encuentro
+const ASPECTO_DE = [
+  { n: 'Conjunción', gr: 'Σύνοδος', clase: 'fusion', texto: 'Comparten signo: es mirarse en un espejo. Se reconocen al instante, con todo lo que cada uno ama y lo que todavía no acepta de sí.' },
+  { n: 'Semisextil', gr: 'Ἡμιεξάγωνον', clase: 'tension', texto: 'Signos vecinos, muy distintos pese a estar tan cerca. Cada uno tiene justo lo que al otro le falta, y eso a veces incomoda.' },
+  { n: 'Sextil', gr: 'Ἑξάγωνον', clase: 'armonia', texto: 'Un sextil: amistad fácil, estímulo mutuo. Las puertas están abiertas, pero hay que decidir atravesarlas.' },
+  { n: 'Cuadratura', gr: 'Τετράγωνον', clase: 'tension', texto: 'Una cuadratura: atracción con fricción. No es un error del destino, es el roce que obliga a crecer.' },
+  { n: 'Trígono', gr: 'Τρίγωνον', clase: 'armonia', texto: 'Un trígono: todo fluye. Su riesgo es la comodidad; su regalo, un vínculo donde descansar.' },
+  { n: 'Quincuncio', gr: 'Πεντάγωνον', clase: 'tension', texto: 'Un quincuncio: no se ven del todo. Cada encuentro pide un pequeño ajuste, y en esos ajustes se aprende a amar lo extraño.' },
+  { n: 'Oposición', gr: 'Διάμετρον', clase: 'polaridad', texto: 'Una oposición: el otro tiene lo que uno no se permite ser. Se atraen como imanes, y el vínculo los invita a integrar su mitad.' },
+];
 
-  const modText = a.mod === b.mod
-    ? `Ambos son de modalidad ${a.mod.toLowerCase()}, así que se entienden en ritmo, pero pueden chocar si ninguno cede.`
-    : `Sus modalidades (${a.mod} y ${b.mod}) se complementan: uno aporta lo que al otro le falta.`;
-  const angText = {
-    0: 'Comparten signo: es como mirarse al espejo, con lo bueno y lo difícil.',
-    1: 'Son signos vecinos: muy distintos pese a estar cerca, aprenden el uno del otro.',
-    2: 'Forman un sextil: amistad fácil y estímulo mutuo.',
-    3: 'Forman una cuadratura: atracción con fricción, crecimiento a través del desafío.',
-    4: 'Forman un trígono: la combinación más armónica, todo fluye.',
-    5: 'Forman un quincuncio: requieren ajustes constantes para entenderse.',
-    6: 'Son signos opuestos: se atraen como imanes y se equilibran.',
-  }[dist];
+const RITMO = (a, b) => a.mod === b.mod
+  ? `Los dos son de ritmo ${a.mod.toLowerCase()}: se entienden en la forma de moverse, pero si ninguno cede, el vínculo se estanca.`
+  : `${a.mod} y ${b.mod}: ${[a.mod, b.mod].includes('Cardinal') ? 'uno inicia' : 'uno sostiene'} y el otro ${[a.mod, b.mod].includes('Mutable') ? 'adapta' : 'sostiene'}. Sus ritmos se complementan.`;
 
-  const bar = (k, v) => `<div><b>${k}</b> ${v}%<div class="bar"><i style="width:0" data-w="${v}"></i></div></div>`;
-  const el = document.getElementById('compat-result');
-  el.innerHTML = `<div class="score">
-      <div style="font-size:2.5rem"><span style="color:${EL_COLOR[a.el]}">${a.g}</span> ♥ <span style="color:${EL_COLOR[b.el]}">${b.g}</span></div>
-      <h3>${a.n} & ${b.n}</h3><div class="pct">${total}%</div>
+const PREGUNTA = {
+  fusion: '¿Qué de mí estoy viendo en ti?',
+  armonia: '¿Qué podemos crear juntos con esta facilidad?',
+  tension: '¿Qué me enseña de mí lo que me cuesta de ti?',
+  polaridad: '¿Qué parte de mí vive en ti, esperando que la reconozca?',
+};
+
+// Los nombres griegos de las constelaciones; en español al pasar el mouse
+const SIGNO_GR = ['Κριός', 'Ταῦρος', 'Δίδυμοι', 'Καρκίνος', 'Λέων', 'Παρθένος', 'Ζυγός', 'Σκορπίος', 'Τοξότης', 'Αἰγόκερως', 'Ὑδροχόος', 'Ἰχθύες'];
+const rueda = document.getElementById('rueda');
+const ruedaCentro = document.getElementById('rueda-centro');
+const ruedaGuia = document.getElementById('rueda-guia');
+const ruedaLinea = document.getElementById('rueda-linea');
+// Aries a la izquierda y los signos en sentido antihorario, como en la carta natal
+const angulo = i => Math.PI + i * Math.PI / 6 + Math.PI / 12;
+// Los glifos como texto, no como emoji de color
+// Los signos dibujados a mano en línea fina dorada, como la lira y la medialuna (no los emojis del sistema)
+const SIGNO_TRAZO = [
+  'M12 21V9M12 9C12 5 9.5 3.2 7 3.5S3.2 6.3 4 8.6M12 9c0-4 2.5-5.8 5-5.5s3.8 2.8 3 5.1',
+  'M6.5 15a5.5 5.5 0 1 0 11 0a5.5 5.5 0 1 0-11 0M4 3.5c1 3.5 4 5.5 8 5.5s7-2 8-5.5',
+  'M5 4c4 1.5 10 1.5 14 0M5 20c4-1.5 10-1.5 14 0M9 5.2v13.6M15 5.2v13.6',
+  'M4 9.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M6.5 7C9 4.5 15.5 4.5 20 8.5M15 14.5a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M17.5 17C15 19.5 8.5 19.5 4 15.5',
+  'M4.5 15.5a3 3 0 1 0 6 0a3 3 0 1 0-6 0M10.5 15.5C10.5 11 8 9 8.5 6.5S11 2.5 13.5 2.5s4 1.8 4 4.3c0 3.2-3 6-3 9.7 0 3 1.5 4.5 3.2 4.5s2.8-1.2 2.8-2.6',
+  'M3 7c1.5 0 2.5 1 2.5 3v9M5.5 10c0-2 1-3 2.5-3s2.5 1 2.5 3v9M10.5 10c0-2 1-3 2.5-3s2.5 1 2.5 3v7c0 2 1 3 3 3M15.5 14c1.5-2.2 4.5-2.2 4.5.8S17.5 19.8 14 21',
+  'M3 20h18M3 16h5.2A5 5 0 1 1 15.8 16H21',
+  'M3 7c1.5 0 2.5 1 2.5 3v9M5.5 10c0-2 1-3 2.5-3s2.5 1 2.5 3v9M10.5 10c0-2 1-3 2.5-3s2.5 1 2.5 3v8c0 1 .5 1.5 1.5 1.5H21M19 17.5l2 2-2 2',
+  'M4 20L20 4M13 4h7v7M7.5 11.5l5 5',
+  'M3 6c1.5 0 2.5 1.5 2.5 3.5V19M5.5 9.5c1-3 2.8-3.8 4-3.8s2.5 1 2.5 4v6c0 2 1.5 3.5 3.5 3.5s3.5-1.5 3.5-3.5-1.5-3.5-3.5-3.5S12 14 11.5 17.5C11.2 20 10 21 8.5 21',
+  'M3 10c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0M3 15.5c1.5-2 3-2 4.5 0s3 2 4.5 0 3-2 4.5 0 3 2 4.5 0',
+  'M6.5 3c4 4 4 14 0 18M17.5 3c-4 4-4 14 0 18M4 12h16',
+];
+const glifo = s => `<svg class="signo-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="${SIGNO_TRAZO[SIGNS.indexOf(s)]}"/></svg>`;
+document.getElementById('rueda-radios').innerHTML = SIGNS.map((_, i) => {
+  const a = Math.PI + i * Math.PI / 6;
+  return `<line x1="${112 * Math.cos(a)}" y1="${-112 * Math.sin(a)}" x2="${196 * Math.cos(a)}" y2="${-196 * Math.sin(a)}"/>`;
+}).join('');
+rueda.insertAdjacentHTML('beforeend', SIGNS.map((s, i) => {
+  const x = 50 + 42.75 * Math.cos(angulo(i)), y = 50 - 42.75 * Math.sin(angulo(i));
+  return `<button class="rueda-signo" data-i="${i}" style="left:${x}%;top:${y}%;--el:${EL_COLOR[s.el]}" aria-pressed="false">
+    <span class="rs-glifo">${glifo(s)}</span><span class="rs-nombre">${SIGNO_GR[i]}</span></button>`;
+}).join(''));
+
+// El anillo interior: los nombres en español giran y se encienden uno a uno, como una inscripción de fuego
+const anillo = document.getElementById('anillo');
+const R_NOMBRE = 126;
+document.getElementById('anillo-caminos').innerHTML = SIGNS.map((_, i) => {
+  const c = angulo(i), a1 = c + Math.PI / 12, a2 = c - Math.PI / 12;
+  const p = a => `${(R_NOMBRE * Math.cos(a)).toFixed(1)} ${(-R_NOMBRE * Math.sin(a)).toFixed(1)}`;
+  // Arriba se escribe en sentido horario; abajo, al revés, para que nunca quede cabeza abajo
+  return Math.sin(c) > 0
+    ? `<path id="anillo-${i}" d="M ${p(a1)} A ${R_NOMBRE} ${R_NOMBRE} 0 0 1 ${p(a2)}"/>`
+    : `<path id="anillo-${i}" d="M ${p(a2)} A ${R_NOMBRE} ${R_NOMBRE} 0 0 0 ${p(a1)}"/>`;
+}).join('');
+// Rueda de luz: una cabeza brillante gira por el anillo y deja una estela que se apaga despacio
+const HUECO = 2.5; // espacio entre un nombre y el siguiente, medido en letras
+let posLetra = 0;
+anillo.innerHTML = SIGNS.map((s, i) => `<text class="anillo-nombre" data-i="${i}" dy="${Math.sin(angulo(i)) > 0 ? 4 : 2}"><textPath href="#anillo-${i}" startOffset="50%" text-anchor="middle">${
+  (() => {
+    // la luz avanza en el sentido de los signos, también en los nombres de arriba
+    const arriba = Math.sin(angulo(i)) > 0, n = s.n.length, base = posLetra; posLetra += n + HUECO;
+    return [...s.n].map((ch, k) => `<tspan data-k="${base + (arriba ? n - 1 - k : k)}">${ch}</tspan>`).join('');
+  })()
+}</textPath></text>`).join('');
+(() => {
+  const letras = [...anillo.querySelectorAll('tspan')].map(t => ({ t, k: +t.dataset.k }));
+  const vuelta = posLetra, VELOCIDAD = 8; // letras por segundo
+  const OSCURO = [122, 92, 46], CLARO = [255, 243, 204];
+  const color = f => `rgb(${OSCURO.map((o, j) => Math.round(o + (CLARO[j] - o) * f)).join(',')})`;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { letras.forEach(({ t }) => { t.style.fill = color(.5); }); return; }
+  const girar = ms => {
+    const cabeza = (ms / 1000 * VELOCIDAD) % vuelta;
+    for (const { t, k } of letras) {
+      let d = cabeza - k; if (d < 0) d += vuelta;          // cuánto hace que pasó la luz
+      const f = d < 1.5 ? 1 - d / 1.5 * .15              // la cabeza: casi blanca
+        : d > vuelta - 3 ? (3 - (vuelta - d)) / 3 * .85 // se enciende poco a poco antes de llegar
+        : Math.max(0, .85 * Math.exp(-(d - 1.5) / 7));   // la estela: se apaga despacio
+      t.style.fill = color(f);
+    }
+    requestAnimationFrame(girar);
+  };
+  requestAnimationFrame(girar);
+})();
+const encender = i => anillo.querySelectorAll('.anillo-nombre').forEach(t => t.classList.toggle('activo', +t.dataset.i === i || elegidos.includes(+t.dataset.i)));
+rueda.addEventListener('mouseover', e => { const b = e.target.closest('.rueda-signo'); if (b) encender(+b.dataset.i); });
+rueda.addEventListener('focusin', e => { const b = e.target.closest('.rueda-signo'); if (b) encender(+b.dataset.i); });
+rueda.addEventListener('mouseleave', () => encender(-1));
+
+const elegidos = [];
+// Cada vez que se entra a la sección, la rueda vuelve a empezar
+function reiniciarCompat() {
+  elegidos.length = 0; pintarRueda(); encender(-1);
+  document.getElementById('compat-result').hidden = true;
+}
+rueda.addEventListener('click', e => {
+  const b = e.target.closest('.rueda-signo'); if (!b) return;
+  if (elegidos.length === 2) elegidos.length = 0;
+  elegidos.push(+b.dataset.i);
+  pintarRueda();
+  encender(+b.dataset.i);
+  if (elegidos.length === 2) showCompat(elegidos[0], elegidos[1]);
+});
+
+function pintarRueda() {
+  rueda.querySelectorAll('.rueda-signo').forEach(b => {
+    const i = +b.dataset.i;
+    b.classList.toggle('uno', elegidos[0] === i);
+    b.classList.toggle('dos', elegidos[1] === i);
+    b.setAttribute('aria-pressed', elegidos.includes(i));
+  });
+  const punto = i => [112 * Math.cos(angulo(i)), -112 * Math.sin(angulo(i))];
+  ruedaLinea.classList.remove('visible', 'fusion', 'armonia', 'tension', 'polaridad');
+  if (elegidos.length === 2) {
+    const [x1, y1] = punto(elegidos[0]), [x2, y2] = punto(elegidos[1]);
+    ruedaLinea.setAttribute('x1', x1); ruedaLinea.setAttribute('y1', y1);
+    ruedaLinea.setAttribute('x2', x2); ruedaLinea.setAttribute('y2', y2);
+    const d = Math.min(Math.abs(elegidos[0] - elegidos[1]), 12 - Math.abs(elegidos[0] - elegidos[1]));
+    ruedaLinea.classList.add(ASPECTO_DE[d].clase);
+    requestAnimationFrame(() => ruedaLinea.classList.add('visible'));
+  }
+  if (elegidos.length === 0) { ruedaCentro.innerHTML = ''; ruedaGuia.textContent = 'Elige el primer signo'; }
+  if (elegidos.length === 1) {
+    const s = SIGNS[elegidos[0]];
+    ruedaCentro.innerHTML = `<span class="rc-glifo uno">${glifo(s)}</span>`;
+    ruedaGuia.textContent = `${s.n}… ahora elige el segundo signo (puede ser el mismo)`;
+  }
+  if (elegidos.length === 2) {
+    const [a, b] = elegidos.map(i => SIGNS[i]);
+    const d = Math.min(Math.abs(elegidos[0] - elegidos[1]), 12 - Math.abs(elegidos[0] - elegidos[1]));
+    ruedaCentro.innerHTML = `<span class="rc-glifo uno">${glifo(a)}</span><span class="rc-asp">${ASPECTO_DE[d].gr}</span><span class="rc-glifo dos">${glifo(b)}</span>`;
+    ruedaGuia.textContent = 'Toca otro signo para empezar de nuevo';
+  }
+}
+pintarRueda();
+
+function showCompat(ia, ib) {
+  const a = SIGNS[ia], b = SIGNS[ib];
+  const d = Math.min(Math.abs(ia - ib), 12 - Math.abs(ia - ib));
+  const asp = ASPECTO_DE[d];
+  const el = ELEMENTOS[[a.el, b.el].sort().join('-')];
+  const ga = GODS[REGENTE[ia]], gb = GODS[REGENTE[ib]];
+  const idDe = g => (HISTORIAS.find(h => h.nombre === g.dios) || {}).id;
+  const dios = (g, s, cual) => `<button class="encuentro-dios ${cual}" data-id="${idDe(g) || ''}">
+      <span class="ed-arco"><img src="img/${g.img}" alt="" style="object-position:${g.pos}"></span>
+      <span class="ed-signo">${glifo(s)} ${s.n}</span><span class="ed-nombre">${g.dios}</span><span class="ed-gr">${g.gr}</span>
+    </button>`;
+  const titulo = ga === gb ? `${ga.dios} frente a sí misma` : `${ga.dios} y ${gb.dios} se encuentran`;
+  const res = document.getElementById('compat-result');
+  res.innerHTML = `
+    <div class="encuentro-dioses">${dios(ga, a, 'uno')}<span class="ed-y" aria-hidden="true">❦</span>${dios(gb, b, 'dos')}</div>
+    <h3 class="encuentro-titulo">${ga === gb ? `${ga.dios} frente a ${/a$/.test(ga.dios) ? 'sí misma' : 'sí mismo'}` : titulo}</h3>
+    <p class="encuentro-aspecto"><span>${asp.gr} · ${asp.n}</span>${asp.texto}</p>
+    <div class="encuentro-bloque">
+      <h4>${a.el} y ${b.el} · ${el.titulo}</h4>
+      <div class="lst">
+        <div class="lst-item luz"><b>Luz</b><p>${el.luz}</p></div>
+        <div class="lst-item sombra"><b>Sombra</b><p>${el.sombra}</p></div>
+        <div class="lst-item trabajo"><b>Trabajo</b><p>${el.trabajo}</p></div>
+      </div>
     </div>
-    <div class="subs">${bar('💞 Amor', love)}${bar('🤝 Amistad', friend)}${bar('💼 Trabajo', work)}</div>
-    <div class="compat-text"><p><b>${a.el} + ${b.el}:</b> ${elText}</p><p>${angText}</p><p>${modText}</p></div>`;
-  el.classList.remove('hidden');
-  requestAnimationFrame(() => el.querySelectorAll('.bar i').forEach(i => i.style.width = i.dataset.w + '%'));
-  el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    <p class="encuentro-ritmo"><b>El ritmo.</b> ${RITMO(a, b)}</p>
+    <p class="encuentro-pregunta">${PREGUNTA[asp.clase]}</p>
+    <p class="encuentro-nota">Esto habla del Sol de cada uno. Un vínculo real se lee en la carta completa de ambos: la Luna, Venus y Marte cuentan otra parte de la historia.</p>`;
+  res.hidden = false;
+  res.querySelectorAll('.encuentro-dios').forEach(btn => btn.addEventListener('click', () => btn.dataset.id && abrirPanteon(btn.dataset.id)));
+  res.classList.remove('aparecer'); void res.offsetWidth; res.classList.add('aparecer');
+  if (matchMedia('(max-width: 900px)').matches) res.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 // ===== El Panteón =====
