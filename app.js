@@ -27,6 +27,8 @@ const PLANETS = [
   { id: 'Neptune', n: 'Neptuno', g: '♆', th: 'Tu generación sueña' },
   { id: 'Pluto', n: 'Plutón', g: '♇', th: 'Tu generación se transforma' },
 ];
+// Fuerza los símbolos como texto en línea fina (sin esto, los celulares los muestran como emojis de color)
+[...SIGNS, ...PLANETS].forEach(o => { o.g += '︎'; });
 
 // Dioses del Olimpo asociados a cada planeta (pinturas de dominio público, Wikimedia Commons)
 const GODS = {
@@ -77,7 +79,8 @@ function cerrarSeccion() {
 }
 document.getElementById('seccion-cerrar').addEventListener('click', cerrarSeccion);
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !seccion.hidden && document.getElementById('arcano-vista').hidden) cerrarSeccion();
+  // Si el Panteón está abierto encima, Escape cierra solo el Panteón
+  if (e.key === 'Escape' && !seccion.hidden && panteon.hidden && document.getElementById('arcano-vista').hidden) cerrarSeccion();
 });
 
 // ===== Búsqueda de ciudad (Open-Meteo, sin API key) =====
@@ -144,7 +147,82 @@ function computeChart(date, lat, lon) {
   const phi = lat * Math.PI / 180;
   const asc = norm(Math.atan2(Math.cos(ramc), -(Math.sin(ramc) * Math.cos(eps) + Math.tan(phi) * Math.sin(eps))) * 180 / Math.PI);
   const mc = norm(Math.atan2(Math.sin(ramc), Math.cos(ramc) * Math.cos(eps)) * 180 / Math.PI);
-  return { planets, asc, mc };
+  return { planets, asc, mc, date };
+}
+
+// ===== Asteroides y puntos matemáticos =====
+const EXTRAS = [
+  { id: 'Chiron', n: 'Quirón', g: '⚷', mito: 'el centauro sanador herido', th: 'Tu herida más honda, y el don de sanar que nace de ella, se viven' },
+  { id: 'Ceres', n: 'Ceres', g: '⚳', mito: 'Deméter, la madre que nutre', th: 'Cuidas, nutres y atraviesas la pérdida y el reencuentro' },
+  { id: 'Pallas', n: 'Palas', g: '⚴', mito: 'Palas Atenea, la sabiduría estratégica', th: 'Piensas con estrategia y creas' },
+  { id: 'Juno', n: 'Juno', g: '⚵', mito: 'Hera, la diosa del compromiso', th: 'Te comprometes y buscas un vínculo de igual a igual' },
+  { id: 'Vesta', n: 'Vesta', g: '⚶', mito: 'Hestia, el fuego sagrado del hogar', th: 'Cuidas tu fuego interior y te consagras a lo que amas' },
+  { id: 'Lilith', n: 'Lilith', g: '⚸', mito: 'la Luna Negra, lo que no se deja domesticar', th: 'Tu deseo indómito y lo que te niegas a reprimir se expresan' },
+  { id: 'Nodo', n: 'Nodo Norte', g: '☊', mito: 'la cabeza del dragón, el rumbo del alma', th: 'El camino hacia el que crece tu alma se recorre' },
+  { id: 'Fortuna', n: 'Parte de la Fortuna', g: '⊗', mito: 'Tique, la diosa de la buena fortuna', th: 'Tu alegría y tu bienestar natural llegan' },
+];
+EXTRAS.forEach(o => { o.g += '\uFE0E'; });
+
+// Posición de un asteroide: órbita de Kepler desde la época más cercana (JPL), vista desde la Tierra
+function posAsteroide(id, date) {
+  const A = Astronomy, t = A.MakeTime(date), jd = t.tt + 2451545;
+  const fila = ORBITAS[id].reduce((m, f) => Math.abs(f[0] - jd) < Math.abs(m[0] - jd) ? f : m);
+  const [ep, a, e, i, O, w, M0, n] = fila, rad = Math.PI / 180;
+  const M = norm(M0 + n * (jd - ep)) * rad;
+  let E = M;
+  for (let k = 0; k < 30; k++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const xp = a * (Math.cos(E) - e), yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  const cO = Math.cos(O * rad), sO = Math.sin(O * rad), cw = Math.cos(w * rad), sw = Math.sin(w * rad), ci = Math.cos(i * rad), si = Math.sin(i * rad);
+  const x = (cO * cw - sO * sw * ci) * xp + (-cO * sw - sO * cw * ci) * yp;
+  const y = (sO * cw + cO * sw * ci) * xp + (-sO * sw + cO * cw * ci) * yp;
+  const z = (sw * si) * xp + (cw * si) * yp;
+  const ob = 23.4392911 * rad, tierra = A.HelioVector(A.Body.Earth, t);
+  const v = new A.Vector(x - tierra.x, y * Math.cos(ob) - z * Math.sin(ob) - tierra.y, y * Math.sin(ob) + z * Math.cos(ob) - tierra.z, t);
+  return A.Ecliptic(v).elon;
+}
+
+function computeExtras(date, chart, hasTime) {
+  const T = Astronomy.MakeTime(date).tt / 36525;
+  const out = ['Chiron', 'Ceres', 'Pallas', 'Juno', 'Vesta'].map(id => {
+    const lon = posAsteroide(id, date);
+    const retro = norm(posAsteroide(id, new Date(+date + 864e5)) - lon + 180) - 180 < 0;
+    return { ...EXTRAS.find(x => x.id === id), lon, retro };
+  });
+  // Lilith media (apogeo lunar) y Nodo Norte medio, según Meeus
+  out.push({ ...EXTRAS.find(x => x.id === 'Lilith'), lon: norm(83.3532465 + 4069.0137287 * T - 0.01032 * T * T + 180) });
+  out.push({ ...EXTRAS.find(x => x.id === 'Nodo'), lon: norm(125.0445479 - 1934.1362891 * T + 0.0020754 * T * T) });
+  if (hasTime) {
+    // Parte de la Fortuna: de día AC + Luna − Sol; de noche AC + Sol − Luna
+    const sol = chart.planets[0].lon, luna = chart.planets[1].lon;
+    const deDia = norm(sol - chart.asc) >= 180;
+    out.push({ ...EXTRAS.find(x => x.id === 'Fortuna'), lon: norm(deDia ? chart.asc + luna - sol : chart.asc + sol - luna) });
+  }
+  return out;
+}
+
+// ===== Fase de la Luna natal (las 8 fases de la astrología humanista) =====
+const FASES = [
+  ['Luna Nueva', 'Vives hacia adelante, por instinto: eres semilla, impulso y comienzo, sembrando sin mirar atrás.'],
+  ['Luna Creciente', 'Lo nuevo empuja contra el peso del pasado: tu vida es un esfuerzo por afirmarte y abrir camino.'],
+  ['Cuarto Creciente', 'Crisis en la acción: construyes, decides y rompes estructuras viejas para que algo crezca.'],
+  ['Gibosa Creciente', 'Buscas el sentido de lo que haces: afinas, perfeccionas y te preguntas para qué.'],
+  ['Luna Llena', 'Plenitud y conciencia: ves con claridad, y el otro es el espejo donde te descubres.'],
+  ['Luna Diseminante', 'Gibosa menguante: transmites lo que comprendiste y compartes una visión con los demás.'],
+  ['Cuarto Menguante', 'Crisis de conciencia: sueltas las formas que ya no te representan para ser fiel a lo esencial.'],
+  ['Luna Balsámica', 'Cierre y semilla: llevas una sabiduría antigua, te entregas y preparas lo que vendrá.'],
+];
+// La Luna del Planisferio lunar de John Russell (c. 1797) con la sombra exacta de la fase natal.
+// La imagen mide 960 × 980 px y el disco está centrado en (490, 505) con radio 386.
+function dibujarLuna(d) {
+  const r = 50, c = Math.cos(d * Math.PI / 180), crece = d < 180, rx = Math.abs(c) * r;
+  const fuera = crece ? 1 : 0, term = crece ? (c > 0 ? 0 : 1) : (c > 0 ? 1 : 0);
+  const img = `<image href="img/luna-planisferio-russell.jpg" width="960" height="980" transform="scale(${r / 386}) translate(-490 -505)"/>`;
+  return `<svg class="luna-fase" viewBox="-50 -50 100 100" role="img" aria-label="La Luna en su fase natal, sobre el planisferio lunar de John Russell">
+    <defs><clipPath id="luna-disco"><circle r="${r}"/></clipPath>
+      <clipPath id="luna-luz"><path d="M0 ${-r} A${r} ${r} 0 0 ${fuera} 0 ${r} A${rx} ${r} 0 0 ${term} 0 ${-r}z"/></clipPath></defs>
+    <rect x="-50" y="-50" width="100" height="100" fill="#0e0c14"/>
+    <g clip-path="url(#luna-disco)" opacity=".16">${img}</g>
+    <g clip-path="url(#luna-luz)"><g class="luna-calida">${img}</g></g></svg>`;
 }
 
 function findAspects(planets) {
@@ -164,40 +242,48 @@ function findAspects(planets) {
 // ===== Rueda SVG =====
 function drawWheel(chart, hasTime) {
   const svg = document.getElementById('wheel');
-  const C = 250, R1 = 235, R2 = 195, R3 = 150;
+  // Radios más chicos que el lienzo: deja aire afuera para las etiquetas AC y MC
+  const C = 250, R1 = 218, R2 = 178, R3 = 134;
   const ref = hasTime ? chart.asc : 0;
   const ang = L => (180 + (L - ref)) * Math.PI / 180;
   const pt = (L, r) => [C + r * Math.cos(ang(L)), C - r * Math.sin(ang(L))];
-  let h = `<circle cx="${C}" cy="${C}" r="${R1}" fill="#241a13" stroke="#d4a94f" stroke-width="2"/>
-           <circle cx="${C}" cy="${C}" r="${R2}" fill="none" stroke="#fff3"/>
-           <circle cx="${C}" cy="${C}" r="${R3}" fill="rgba(0,0,0,.2)" stroke="#fff2"/>`;
+  const ORO = '#d4a94f', ROSA = 'rgba(220,170,181,', LAV = '#a99bd6';
+  let h = `<circle cx="${C}" cy="${C}" r="${R1 + 6}" fill="none" stroke="${ROSA}.35)" stroke-width=".7"/>
+           <circle cx="${C}" cy="${C}" r="${R1}" fill="rgba(23,17,13,.28)" stroke="${ORO}" stroke-width="1"/>
+           <circle cx="${C}" cy="${C}" r="${R2}" fill="none" stroke="${ROSA}.5)" stroke-width=".8"/>
+           <circle cx="${C}" cy="${C}" r="${R3}" fill="rgba(47,37,52,.45)" stroke="${ROSA}.35)" stroke-width=".7"/>`;
 
   SIGNS.forEach((s, i) => {
     const [x1, y1] = pt(i * 30, R2), [x2, y2] = pt(i * 30, R1);
-    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff3"/>`;
+    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ROSA}.4)" stroke-width=".7"/>`;
     const [tx, ty] = pt(i * 30 + 15, (R1 + R2) / 2);
-    h += `<text x="${tx}" y="${ty}" font-size="22" fill="${EL_COLOR[s.el]}" text-anchor="middle" dominant-baseline="central">${s.g}</text>`;
+    h += `<text x="${tx}" y="${ty}" font-size="20" fill="${EL_COLOR[s.el]}" text-anchor="middle" dominant-baseline="central">${s.g}</text>`;
   });
 
   if (hasTime) {
     for (let i = 0; i < 12; i++) {
       const L = chart.asc + i * 30;
-      const [x1, y1] = pt(L, 0), [x2, y2] = pt(L, R2);
+      const [x1, y1] = pt(L, R3), [x2, y2] = pt(L, R2);
       const main = i % 3 === 0;
-      h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${main ? '#d4a94f' : '#fff2'}" stroke-width="${main ? 1.5 : 1}"/>`;
-      const [nx, ny] = pt(L + 15, R3 - 14);
-      h += `<text x="${nx}" y="${ny}" font-size="10" fill="#c9b9a0" text-anchor="middle" dominant-baseline="central">${i + 1}</text>`;
+      h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${main ? ORO : ROSA + '.3)'}" stroke-width="${main ? 1 : .6}"/>`;
+      const [nx, ny] = pt(L + 15, R3 - 12);
+      h += `<text x="${nx}" y="${ny}" font-size="10" fill="${ROSA}.75)" text-anchor="middle" dominant-baseline="central">${i + 1}</text>`;
     }
-    const [ax, ay] = pt(chart.asc, R1 + 8);
-    h += `<text x="${ax + 4}" y="${ay}" font-size="11" fill="#d4a94f" text-anchor="start" dominant-baseline="central">AC</text>`;
+    // Ejes Ascendente–Descendente y Medio Cielo–Fondo, con su nombre afuera del círculo
+    [[chart.asc, 'AC'], [chart.mc, 'MC']].forEach(([L, t]) => {
+      const [x1, y1] = pt(L, R1 + 4), [x2, y2] = pt(L + 180, R1 + 4);
+      h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${ORO}" stroke-width=".8" stroke-opacity=".55"/>`;
+      const [lx, ly] = pt(L, R1 + 20);
+      h += `<text x="${lx}" y="${ly}" font-size="12" fill="${ORO}" letter-spacing="1" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+    });
   }
 
   // Líneas de aspectos
   findAspects(chart.planets).forEach(({ p1, p2, asp }) => {
     if (asp.a === 0) return;
     const [x1, y1] = pt(p1.lon, R3 - 30), [x2, y2] = pt(p2.lon, R3 - 30);
-    const col = asp.t === 'arm' ? '#9aa85f' : '#c2603a';
-    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-opacity=".5"/>`;
+    const col = asp.t === 'arm' ? LAV : '#eda27c';
+    h += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-opacity=".55" stroke-width=".8"/>`;
   });
 
   // Planetas (separar los que se solapan)
@@ -208,9 +294,9 @@ function drawWheel(chart, hasTime) {
   placed.forEach(({ p, d }) => {
     const [x, y] = pt(d, R3 + 22);
     const [tx, ty] = pt(p.lon, R2), [tx2, ty2] = pt(p.lon, R2 - 8);
-    h += `<line x1="${tx}" y1="${ty}" x2="${tx2}" y2="${ty2}" stroke="#d4a94f"/>
+    h += `<line x1="${tx}" y1="${ty}" x2="${tx2}" y2="${ty2}" stroke="${ORO}" stroke-width=".8"/>
       <g class="planet" data-id="${p.id}"><title>${p.n} en ${signOf(p.lon).n} ${fmtDeg(p.lon)}</title>
-      <circle cx="${x}" cy="${y}" r="13" fill="#17110d" stroke="#d4a94f99"/>
+      <circle cx="${x}" cy="${y}" r="13" fill="#2f2534" stroke="${ROSA}.6)" stroke-width=".8"/>
       <text x="${x}" y="${y}" font-size="15" fill="#f3ece0" text-anchor="middle" dominant-baseline="central">${p.g}</text></g>`;
   });
   svg.innerHTML = h;
@@ -227,11 +313,11 @@ function renderChart(chart, hasTime, name) {
   const items = [['Sol', sun.lon], ['Luna', moon.lon]];
   if (hasTime) items.push(['Ascendente', chart.asc]);
   document.getElementById('big3').innerHTML =
-    (name ? `<div style="grid-column:1/-1"><h3>Carta de ${name}</h3></div>` : '') +
+    `<div class="big3-tit">${name ? `<p class="greek">ΧΑΡΤΗΣ</p><h3>Carta de ${name}</h3>` : '<p class="greek">ΧΑΡΤΗΣ</p><h3>Tu carta</h3>'}</div>` +
     items.map(([k, L]) => {
       const s = signOf(L);
-      return `<div class="item"><div class="glyph" style="color:${EL_COLOR[s.el]}">${s.g}</div>
-        <div class="k">${k}</div><div class="v">${s.n}</div><div class="k">${fmtDeg(L)}</div></div>`;
+      return `<div class="item"><div class="k">${k}</div><div class="medallon"><span class="glyph" style="color:${EL_COLOR[s.el]}">${s.g}</span></div>
+        <div class="v">${s.n}</div><div class="grado">${fmtDeg(L)}</div></div>`;
     }).join('');
 
   const house = L => hasTime ? Math.floor(norm(L - chart.asc) / 30) + 1 : '–';
@@ -241,8 +327,34 @@ function renderChart(chart, hasTime, name) {
       <td style="color:${EL_COLOR[s.el]}">${s.g} ${s.n}</td><td>${fmtDeg(p.lon)}</td><td>Casa ${house(p.lon)}</td></tr>`;
   }).join('');
   if (hasTime) rows += [['AC', 'Ascendente', chart.asc], ['MC', 'Medio Cielo', chart.mc]].map(([g, n, L]) =>
-    `<tr><td class="g">${g}</td><td>${n}</td><td>${signOf(L).g} ${signOf(L).n}</td><td>${fmtDeg(L)}</td><td></td></tr>`).join('');
+    `<tr><td class="g">${g}</td><td>${n}</td><td style="color:${EL_COLOR[signOf(L).el]}">${signOf(L).g} ${signOf(L).n}</td><td>${fmtDeg(L)}</td><td></td></tr>`).join('');
+  const extras = computeExtras(chart.date, chart, hasTime);
+  rows += '<tr class="tabla-sep"><td colspan="5">Asteroides y puntos</td></tr>' + extras.map(p => {
+    const s = signOf(p.lon);
+    return `<tr data-id="${p.id}"><td class="g">${p.g}</td><td>${p.n}${p.retro ? ' <span title="Retrógrado">℞</span>' : ''}</td>
+      <td style="color:${EL_COLOR[s.el]}">${s.g} ${s.n}</td><td>${fmtDeg(p.lon)}</td><td>${hasTime ? 'Casa ' + house(p.lon) : ''}</td></tr>`;
+  }).join('');
   document.getElementById('planet-table').innerHTML = rows;
+
+  // Fase de la Luna natal
+  const elong = norm(moon.lon - sun.lon), fase = FASES[Math.floor(elong / 45)];
+  document.getElementById('luna-natal').innerHTML = `<h3>Naciste en ${fase[0]}</h3>
+    <div class="luna-natal-in"><figure class="luna-pintura">${dibujarLuna(elong)}
+      <figcaption><em>Planisferio lunar</em> · John Russell, c. 1797</figcaption></figure>
+      <p>${fase[1]}<br><small>La Luna estaba a ${Math.round(elong)}° del Sol.</small></p></div>`;
+
+  // Equilibrio de energías: cada uno de los 10 planetas suma lo mismo
+  const cuenta = f => { const c = {}; chart.planets.forEach(p => { const k = f(signOf(p.lon)); c[k] = (c[k] || 0) + 1; }); return c; };
+  const pct = (c, k) => Math.round((c[k] || 0) * 100 / chart.planets.length);
+  const barras = (titulo, c, claves, color) => `<div class="eq-grupo"><h4>${titulo}</h4>${claves.map(k =>
+    `<div class="eq-fila"><span>${k}</span><div class="eq-barra"><i style="width:${pct(c, k)}%;background:${color(k)}"></i></div><b>${pct(c, k)}%</b></div>`).join('')}</div>`;
+  const el = cuenta(s => s.el), mod = cuenta(s => s.mod);
+  const pol = cuenta(s => ['Fuego', 'Aire'].includes(s.el) ? 'Masculina' : 'Femenina');
+  document.getElementById('equilibrio').innerHTML = '<h3>El equilibrio de tu cielo</h3>' +
+    barras('Elementos', el, ['Fuego', 'Tierra', 'Aire', 'Agua'], k => EL_COLOR[k]) +
+    barras('Modalidades', mod, ['Cardinal', 'Fijo', 'Mutable'], () => 'var(--oro)') +
+    barras('Polaridad', pol, ['Femenina', 'Masculina'], k => k === 'Femenina' ? 'var(--reborde2)' : 'var(--reborde)') +
+    '<p class="eq-nota">Según los signos que ocupan el Sol, la Luna y los ocho planetas.</p>';
 
   let interp = chart.planets.map(p => {
     const s = signOf(p.lon);
@@ -253,6 +365,10 @@ function renderChart(chart, hasTime, name) {
     const a = signOf(chart.asc);
     interp = `<div class="row"><b>AC Ascendente en ${a.n}</b> — Los demás te perciben ${a.kw}; es tu forma de presentarte al mundo.</div>` + interp;
   }
+  interp += extras.map(p => {
+    const s = signOf(p.lon);
+    return `<div class="row"><div><b>${p.g} ${p.n} en ${s.n}</b> · <i>${p.mito}</i> — ${p.th} ${s.kw}.</div></div>`;
+  }).join('');
   document.getElementById('interp').innerHTML = interp;
 
   const asp = findAspects(chart.planets).slice(0, 14);
@@ -547,7 +663,9 @@ document.getElementById('panteon-grupos').innerHTML = GRUPOS.map(g => {
 
 // Al volver de una historia, la galería se queda donde estaba (no salta al principio)
 let posGaleria = 0;
+let panteonOrigen = null; // botón desde el que se abrió, para devolverle el foco
 function abrirPanteon(id, volver) {
+  if (panteon.hidden) panteonOrigen = document.activeElement;
   panteon.hidden = false;
   requestAnimationFrame(medirNombres);
   document.body.style.overflow = 'hidden';
@@ -558,7 +676,9 @@ function abrirPanteon(id, volver) {
 }
 function cerrarPanteon() {
   panteon.hidden = true;
-  document.body.style.overflow = '';
+  // Si se abrió desde una sección (p. ej. Compatibilidad), esa sigue abierta y el fondo sigue quieto
+  if (seccion.hidden) document.body.style.overflow = '';
+  panteonOrigen?.focus(); panteonOrigen = null;
 }
 panteon.querySelector('.panteon-cerrar').addEventListener('click', cerrarPanteon);
 panteon.querySelector('.panteon-volver').addEventListener('click', () => abrirPanteon(null, true));
